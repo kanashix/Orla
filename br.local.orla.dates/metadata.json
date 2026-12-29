@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "br.local.orla.dates",
+        "Name": "Orla · Calendário",
+        "Description": "Mês, feriados e ano",
+        "Icon": "view-calendar",
+        "Category": "Date and Time",
+        "Version": "4.2.28"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

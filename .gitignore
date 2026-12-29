@@ -1,0 +1,6 @@
+build*/
+*.user
+__pycache__/
+*.pyc
+.smugan.local
+.env*

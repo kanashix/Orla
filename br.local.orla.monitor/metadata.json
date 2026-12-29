@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "br.local.orla.monitor",
+        "Name": "Orla · Sistema",
+        "Description": "Sensores, histórico e processos",
+        "Icon": "utilities-system-monitor",
+        "Category": "System Information",
+        "Version": "4.2.28"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

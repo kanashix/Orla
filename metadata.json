@@ -1,0 +1,12 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "local.orla.panel",
+    "Name": "Orla — Controles do desktop",
+    "Description": "Ajustes do computador, monitores, rede e áudio",
+    "Category": "System Information",
+    "Version": "4.0.33",
+    "Icon": "local.orla.panel"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,169 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import "style"
+import QtQuick.Controls
+import org.kde.plasma.private.volume as Volume
+
+Item {
+    id: root
+    implicitWidth: 368
+    implicitHeight: 284
+
+    Volume.SinkInputModel { id: streams }
+    Volume.PulseObjectFilterModel {
+        id: visibleStreams
+        sourceModel: streams
+        filters: [{ role: "VirtualStream", value: false }]
+    }
+
+    component VolumeRow: Item {
+        id: row
+        function reveal() {
+            if (streamIndex >= 0) list.positionViewAtIndex(streamIndex, ListView.Contain)
+            else list.positionViewAtBeginning()
+        }
+        property int streamIndex: -1
+        required property string label
+        property var audioObject: null
+        property bool isMain: false
+        implicitHeight: panel.implicitHeight
+        readonly property real ratio: audioObject ? audioObject.volume / Volume.PulseAudio.NormalVolume : 0
+
+        OrlaListRow {
+            id: panel
+            viewport: list
+            anchors.fill: parent
+            highlighted: (slider.enabled && (slider.hovered || slider.pressed)) || (muteButton.enabled && muteButton.hovered)
+            keyboardFocus: slider.enabled && slider.visualFocus
+            OrlaMeter {
+                control: slider
+                x: slider.leftPadding; width: slider.availableWidth
+                anchors.bottom: parent.bottom; anchors.bottomMargin: Orla.gap
+                opacity: slider.enabled && !row.audioObject?.muted ? 1 : Orla.disabledOpacity
+            }
+        }
+
+        Slider {
+            id: slider
+            objectName: "OrlaPercent"
+            onVisualFocusChanged: if (visualFocus) row.reveal()
+            Accessible.onIncreaseAction: if (enabled && visible && value < to) { increase(); moved() }
+            Accessible.onDecreaseAction: if (enabled && visible && value > from) { decrease(); moved() }
+            OrlaTip { mainText: slider.Accessible.name; subText: Math.round(slider.value) + "%" }
+            anchors.fill: parent
+            horizontalPadding: Orla.inset
+            hoverEnabled: true
+            from: 0
+            to: Math.max(100, row.ratio * 100)
+            value: row.ratio * 100
+            stepSize: 1
+            enabled: !!row.audioObject && row.audioObject.volumeWritable
+            Accessible.name: row.isMain ? "Volume geral" : "Volume de " + row.label
+            Accessible.description: !row.audioObject ? "Indisponível" : row.audioObject.muted ? "Mudo" : "Em porcentagem"
+            background: Item {}
+            handle: null
+            onMoved: if (row.audioObject) row.audioObject.volume = Math.round(value * Volume.PulseAudio.NormalVolume / 100)
+        }
+
+        Row {
+            anchors.fill: parent
+            anchors.bottomMargin: Orla.inset
+            anchors.leftMargin: Orla.gap
+            anchors.rightMargin: 16
+            spacing: Orla.gap
+
+            Button {
+                id: muteButton
+                onVisualFocusChanged: if (visualFocus) row.reveal()
+                OrlaTip { mainText: muteButton.text }
+                ButtonMotion { control: muteButton; duration: Orla.quick }
+                padding: 8
+                implicitWidth: 40; implicitHeight: 40
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40
+                height: 40
+                enabled: !!row.audioObject
+                opacity: enabled ? 1 : Orla.disabledOpacity
+                readonly property bool muted: !!row.audioObject?.muted
+                Accessible.checkable: true
+                Accessible.checked: muted
+                text: row.audioObject?.muted ? "Ativar som de " + row.label : "Silenciar " + row.label
+                Accessible.name: text
+                background: OrlaSurface {
+                    radius: Orla.cornerRadius
+                    readonly property bool highlighted: muteButton.enabled && (muteButton.hovered || muteButton.down)
+                    color: muteButton.muted || highlighted ? Orla.action(muteButton.muted, highlighted) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Orla.quick; easing.type: Easing.OutCubic } }
+                    keyboardFocus: muteButton.visualFocus
+                }
+                contentItem: Item {
+                    Glyph {
+                        anchors.centerIn: parent
+                        kind: row.audioObject?.muted ? "muted" : row.isMain ? "volume" : "grid"
+                        ink: muteButton.muted ? Orla.inverse : Orla.ink
+                    }
+                }
+                onClicked: if (row.audioObject) row.audioObject.muted = !row.audioObject.muted
+            }
+            Text {
+                id: labelText
+                opacity: slider.enabled ? 1 : Orla.disabledOpacity
+                width: Math.max(0, parent.width - muteButton.width - percent.width - parent.spacing * 2)
+                anchors.verticalCenter: parent.verticalCenter
+                text: row.label
+                textFormat: Text.PlainText
+                color: Orla.ink
+                font: Orla.fonts.label
+                elide: Text.ElideRight
+            }
+            Text {
+                id: percent
+                opacity: slider.enabled ? 1 : Orla.disabledOpacity
+                anchors.verticalCenter: parent.verticalCenter
+                text: row.audioObject ? (row.audioObject.muted && !slider.pressed ? "Mudo" : Math.round(slider.value) + "%") : "—"
+                color: Orla.ink
+                font: Orla.fonts.label
+            }
+        }
+    }
+
+    ListView {
+        id: list
+        readonly property real rowWidth: width - scrollBar.gutter
+        anchors.fill: parent
+        spacing: Orla.gap
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        model: visibleStreams
+        ScrollBar.vertical: OrlaScrollBar { id: scrollBar }
+        header: Item {
+            width: list.rowWidth
+            height: primary.height + Orla.gap
+            VolumeRow {
+                id: primary
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                label: "Todos"
+                isMain: true
+                audioObject: Volume.Server.defaultSink
+            }
+        }
+        delegate: VolumeRow {
+            required property int index
+            streamIndex: index
+            required property var model
+            width: list.rowWidth
+            label: model.Client?.name && model.Client.name !== "pipewire-media-session" ? model.Client.name : model.Name || "Aplicativo"
+            audioObject: model.PulseObject
+        }
+        footer: OrlaNotice {
+            width: list.rowWidth
+            height: visible ? implicitHeight : 0
+            visible: list.count === 0
+            fonts: Orla.fonts
+            kind: OrlaNotice.Empty
+            title: "Nenhum aplicativo reproduzindo áudio"
+        }
+    }
+}

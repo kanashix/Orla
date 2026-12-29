@@ -1,0 +1,106 @@
+import QtQuick
+import QtTest
+
+Item {
+    width:744; height:372
+    Board { id:panel; opened:true }
+    TestCase {
+        name:"Desktop"
+        when:windowShown
+        function test_theme() {
+            verify(panel.face.length>0)
+            verify(panel.color.a<1 && panel.color.a>0)
+            fuzzyCompare(panel.color.a, panel.tones.tintOpacity, 0.003)
+            verify(panel.dark ? panel.ink.hslLightness>panel.color.hslLightness : panel.ink.hslLightness<panel.color.hslLightness)
+            verify(findChild(panel,"systemSettings")!==null)
+        }
+        function test_monitorLabels() {
+            const screens = [{name:"DP-2",model:" Portrait "},{name:"DP-1",model:"Wide"}]
+            compare(panel.monitorLabel("DP-1", screens), "DP-1 · Wide")
+            compare(panel.monitorLabel("DP-2", screens), "DP-2 · Portrait")
+            compare(panel.monitorLabel("DP-1", []), "DP-1")
+            compare(panel.monitorLabel("DP-1", [{name:"DP-1",model:" "}]), "DP-1")
+            compare(panel.monitorLabel("DP-1", [{name:"DP-1",model:"DP-1"}]), "DP-1")
+        }
+        function test_headerFocus() {
+            const settings = findChild(panel,"systemSettings")
+            const appearance = settings.nextItemInFocusChain(false)
+            const lock = settings.nextItemInFocusChain(true)
+            compare(appearance.hint, "Aparência do Orla")
+            compare(lock.hint, "Bloquear sessão")
+            compare(lock.nextItemInFocusChain(true).hint, "Opções de energia")
+        }
+        function test_mouseChoices() {
+            const devices = Array.from({length: 6}, (_, i) => ({
+                name: "Mouse " + i, id: "input" + i, speed: 40 + i, natural: false
+            }))
+            try {
+                panel.devices = devices
+                panel.launch("mouse")
+                const selector = findChild(panel, "mouseSelector")
+                const menu = findChild(panel, "mouseMenu")
+                wait(250)
+                mouseClick(selector)
+                tryCompare(menu, "visible", true)
+                compare(menu.Accessible.name, "Dispositivos apontadores")
+                verify(menu.currentItem.checked && menu.currentItem.Accessible.checked)
+                keyClick(Qt.Key_Down)
+                compare(menu.currentIndex, 1)
+                verify(!menu.currentItem.checked && !menu.currentItem.Accessible.checked)
+                compare(menu.currentItem.menuFocus, true)
+                keyClick(Qt.Key_Return)
+                compare(panel.mouse.id, "input1")
+                verify(!menu.visible && selector.activeFocus)
+                panel.devices = devices.slice().reverse()
+                compare(panel.mouseIndex, 4)
+                keyClick(Qt.Key_Space)
+                tryCompare(menu, "visible", true)
+                compare(menu.currentIndex, 4)
+                verify(menu.currentItem.checked && menu.currentItem.Accessible.checked)
+                keyClick(Qt.Key_Up)
+                keyClick(Qt.Key_Escape)
+                compare(panel.mouse.id, "input1")
+                verify(!menu.visible && selector.activeFocus)
+                mouseClick(selector)
+                tryCompare(menu, "visible", true)
+                menu.positionViewAtBeginning()
+                wait(50)
+                mouseClick(menu, 64, 24)
+                tryCompare(menu, "visible", false)
+                compare(panel.mouse.id, "input5")
+                mouseClick(selector)
+                panel.devices = [devices[0]]
+                tryCompare(menu, "visible", false)
+                verify(!selector.enabled)
+                compare(panel.mouse.id, "input0")
+            } finally {
+                panel.devices = Qt.binding(() => panel.p.mice || [])
+                panel.launch("")
+            }
+        }
+        function test_routes() {
+            tryVerify(function(){return panel.s.volume>=0 && panel.s.brightness>=0 && panel.s.brightness2>=0},5000)
+            const routes=[[48,46,"audio"],[48,102,"mouse"],[48,158,"keyboard"],[48,214,"notifications"],[48,270,"desktops"],[48,326,"monitor"],
+                [196,138,"network"],[412,138,"displays"],[628,138,"dark"],[196,238,"night"],[412,238,"awake"],[628,238,"mic"],
+                [648,48,"lock"],[528,48,"settings"],[704,48,"power"]]
+            for (const [x,y,key] of routes) {
+                mouseClick(panel,x,y)
+                compare(panel.page,key)
+                wait(140)
+                if (key==="mouse") tryVerify(function(){return panel.p.mice?.length>0},1500)
+                if (key==="keyboard") tryVerify(function(){return panel.p.layouts?.length>0},1500)
+                if (key==="desktops") tryVerify(function(){return panel.p.desktops?.length>0},1500)
+                if (key==="notifications") tryVerify(function(){return panel.p.quiet!==undefined},1500)
+                if (key==="power") {
+                    mouseClick(panel,300,270)
+                    compare(panel.confirm,"shutdown")
+                    wait(90)
+                    mouseClick(panel,200,213)
+                    compare(panel.confirm,"")
+                }
+                mouseClick(panel,120,40)
+                compare(panel.page,"")
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "br.local.orla.clock",
+        "Name": "Orla · Relógio",
+        "Description": "Relógio, alarme, cronômetro e temporizador",
+        "Icon": "clock",
+        "Category": "Date and Time",
+        "Version": "1.1.29"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

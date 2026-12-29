@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "br.local.orla.music",
+        "Name": "Orla · Player",
+        "Description": "Widget de player com fundo desfocado",
+        "Icon": "multimedia-player",
+        "Category": "Multimedia",
+        "Version": "4.2.35"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
