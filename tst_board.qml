@@ -22,6 +22,52 @@ Item {
             compare(panel.monitorLabel("DP-1", [{name:"DP-1",model:" "}]), "DP-1")
             compare(panel.monitorLabel("DP-1", [{name:"DP-1",model:"DP-1"}]), "DP-1")
         }
+        function test_hotplug() {
+            const outputs = [{name:"eDP-1",model:"Internal"}, {name:"HDMI-A-1",model:"Wide"}, {name:"DP-3",model:"Wide"}]
+            const list = findChild(panel, "displayList")
+            try {
+                panel.launch("displays")
+                for (const count of [1, 2, 3, 0, 2]) {
+                    panel.screens = outputs.slice(0, count)
+                    tryCompare(list, "count", count)
+                    compare(panel.quickCount, count <= 2 ? count : 0)
+                    for (let i=0; i<count; ++i) {
+                        const slider = list.itemAt(i)
+                        compare(slider.key, "brightness:" + outputs[i].name)
+                        verify(slider.controlName.includes(outputs[i].model))
+                    }
+                }
+                panel.screens = outputs.slice(0,2).reverse()
+                compare(list.itemAt(0).key, "brightness:HDMI-A-1")
+            } finally {
+                panel.screens = Qt.binding(() => Qt.application.screens)
+                panel.launch("")
+            }
+        }
+        function test_manyDisplaysKeyboard() {
+            const list = findChild(panel, "displayList")
+            try {
+                panel.screens = Array.from({length: 5}, (_, i) => ({name:"Test-" + i}))
+                waitForRendering(panel)
+                wait(panel.duration + 32)
+                mouseClick(panel, 560, 320)
+                compare(panel.page, "displays")
+                tryCompare(list, "count", 5)
+                for (let i = 0; i < 5; ++i) list.itemAt(i).actual = i * 20
+                wait(250)
+                list.itemAt(0).forceActiveFocus()
+                for (let i = 1; i < 5; ++i) {
+                    keyClick(Qt.Key_Tab)
+                    tryCompare(list.itemAt(i), "activeFocus", true)
+                }
+                const last = list.itemAt(4)
+                tryVerify(() => last.mapToItem(panel, 0, last.height).y <= panel.height)
+            } finally {
+                panel.screens = []
+                panel.screens = Qt.binding(() => Qt.application.screens)
+                panel.launch("")
+            }
+        }
         function test_headerFocus() {
             const settings = findChild(panel,"systemSettings")
             const appearance = settings.nextItemInFocusChain(false)
@@ -79,7 +125,11 @@ Item {
             }
         }
         function test_routes() {
-            tryVerify(function(){return panel.s.volume>=0 && panel.s.brightness>=0 && panel.s.brightness2>=0},5000)
+            tryVerify(function(){return panel.s.volume>=0 && panel.s.displaysReady},5000)
+            for (const screen of panel.screens) {
+                const value = panel.s["brightness:" + screen.name]
+                verify(Number.isInteger(value) && value >= -1 && value <= 100)
+            }
             const routes=[[48,46,"audio"],[48,102,"mouse"],[48,158,"keyboard"],[48,214,"notifications"],[48,270,"desktops"],[48,326,"monitor"],
                 [196,138,"network"],[412,138,"displays"],[628,138,"dark"],[196,238,"night"],[412,238,"awake"],[628,238,"mic"],
                 [648,48,"lock"],[528,48,"settings"],[704,48,"power"]]

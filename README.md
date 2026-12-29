@@ -56,7 +56,7 @@ No Arch Linux ou CachyOS com Plasma 6, instale as dependências de compilação 
 
 ```sh
 sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-5compat \
-  kwindowsystem kirigami plasma-workspace plasma5support plasma-pa libksysguard \
+  kwindowsystem kcoreaddons kirigami plasma-workspace plasma5support plasma-pa libksysguard \
   knotifications python python-dbus
 ```
 
@@ -81,7 +81,10 @@ O instalador copia os cinco pacotes para `~/.local/share/plasma/plasmoids` e o �
 
 ## Compatibilidade
 
-- **Monitores.** O controle de brilho reconhece um Odyssey G5 via PowerDevil e um HKM MCR-VLK24BL01 em DP-2 via `ddcutil`. O segundo monitor precisa de DDC/CI ativo. Para outros modelos, confira [Controls.h](Controls.h), [DdcTarget.h](DdcTarget.h) e [Board.qml](Board.qml).
+- **Perfil.** O painel usa o nome e a foto da conta do KDE. Se faltarem, mostra o login e a inicial. O pinguim continua identificando o Orla na barra.
+- **Telas.** O painel acompanha as telas ativas. Com uma ou duas, o brilho fica ao lado do volume. Com três ou mais, abra **Brilho** ou **Monitores** para ver a lista completa.
+- **Brilho.** O Orla consulta o PowerDevil. Para telas externas sem controle pelo KDE, você também pode instalar `ddcutil` e ativar DDC/CI no monitor. O controle fica indisponível se faltar acesso ao dispositivo ou se a identificação for ambígua.
+- **Rede.** O nome da conexão acompanha o tipo de rede detectado pelo NetworkManager, incluindo Wi-Fi, Ethernet e rede móvel.
 - **Áudio e rede.** Os controles usam PipeWire, WirePlumber e NetworkManager. Os módulos privados de volume e MPRIS podem mudar entre versões do Plasma.
 - **Alarmes.** Os avisos exigem uma sessão ativa. O relógio não acorda o computador.
 
@@ -106,7 +109,7 @@ Abra o Orca novamente. Para desativar a extensão, execute `orca --revoke-extens
 
 A compilação usa C++20, CMake 3.20 ou posterior, Qt 6 e KDE Frameworks 6. O conjunto foi testado no CachyOS com Plasma 6.
 
-Após compilar, rode os comandos abaixo na raiz do projeto. O teste `board` exige uma sessão com áudio e ambos os monitores configurados. Os testes de calendário usam Node.js.
+Após compilar, rode os comandos abaixo na raiz do projeto. O teste `board` usa a sessão do Plasma com áudio e simula mudanças no número de telas. Os testes de calendário usam Node.js.
 
 ```sh
 ctest --test-dir build --output-on-failure

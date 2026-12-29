@@ -19,7 +19,7 @@
 #include <memory>
 #include <QGuiApplication>
 #include <QFile>
-#include <QDir>
+#include <QScreen>
 #include <QWindow>
 #include <QFont>
 #include <QPalette>
@@ -37,6 +37,10 @@ public:
     {
         connect(&poll_, &QTimer::timeout, this, &Controls::refresh);
         poll_.setInterval(3000);
+        connect(qGuiApp, &QGuiApplication::screenAdded, this, &Controls::resetDisplays);
+        connect(qGuiApp, &QGuiApplication::screenRemoved, this, &Controls::resetDisplays);
+        session().connect(brightnessService, brightnessPath, brightnessService, "DisplayAdded", this, SLOT(resetDisplays()));
+        session().connect(brightnessService, brightnessPath, brightnessService, "DisplayRemoved", this, SLOT(resetDisplays()));
         connect(&themeWatcher_, &QFileSystemWatcher::fileChanged, this, [this]{
             QTimer::singleShot(55,this,&Controls::readTheme);
         });
@@ -44,11 +48,10 @@ public:
     }
 
     Q_INVOKABLE void systemSettings() {
-        if (!QProcess::startDetached("/usr/bin/systemsettings",QStringList{}))
+        if (!QProcess::startDetached("systemsettings",QStringList{}))
             emit error(tr("Não foi possível abrir as Configurações do Sistema."));
     }
 
-    Q_INVOKABLE QString user() const { return QDir::home().dirName(); }
     Q_INVOKABLE QString uptime() const {
         QFile file("/proc/uptime");
         if (!file.open(QIODevice::ReadOnly)) return "Desktop";
@@ -88,17 +91,15 @@ public:
         value = qBound(0, value, 100);
         if (key == "volume" && state_.value("volume").toInt() >= 0) {
             command(key, "wpctl", {"set-volume", "@DEFAULT_AUDIO_SINK@", QString::number(value) + "%"}, value);
-        } else if (key == "brightness" && !display_.isEmpty()) {
-            invoke(key, session(), brightnessService, display_, brightnessInterface, "SetBrightness",
-                   {qMax(1, qRound(value * maximum_ / 100.0)), 0u}, value);
-        } else if (key == "brightness2" && ddcMaximum_ > 0) {
-            if (reading_.contains(key)) {
-                deferred_.insert(key, value);
-                return;
-            }
-            auto args = ddcTarget_;
-            args << "setvcp" << "10" << QString::number(qMax(1, qRound(value * ddcMaximum_ / 100.0)));
-            command(key, "ddcutil", args, value);
+        } else if (key.startsWith("brightness:")) {
+            const auto target = targets_.value(key);
+            if (!active_ || target.maximum <= 0) return;
+            const int raw = qMax(1, qRound(value * target.maximum / 100.0));
+            if (!target.path.isEmpty())
+                invoke(key, session(), brightnessService, target.path, brightnessInterface, "SetBrightness",
+                       {raw, 0u}, value);
+            else if (!target.ddc.isEmpty())
+                command(key, "ddcutil", target.ddc + QStringList{"setvcp", "10", QString::number(raw)}, value);
         } else if (key == "mute" && state_.value("volume").toInt() >= 0) {
             command(key, "wpctl", {"set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"});
         } else if (key == "mic" && on("micAvailable")) {
@@ -147,7 +148,7 @@ private:
     static constexpr auto brightnessInterface = "org.kde.ScreenBrightness.Display";
 
     QVariantMap state_{
-        {"volume", -1}, {"micVolume", -1}, {"brightness", -1}, {"brightness2", -1},
+        {"volume", -1}, {"micVolume", -1}, {"displaysReady", false},
         {"muted", false}, {"micMuted", false}, {"cpu", -1}, {"ram", -1},
         {"micAvailable", false}, {"dark", false}, {"awake", false}, {"night", false},
         {"nightAvailable", false}, {"network", false}, {"ip", QString{}}, {"interface", QString{}}
@@ -157,10 +158,16 @@ private:
     QSet<QString> busy_;
     QSet<QString> reading_;
     QHash<QString, int> deferred_;
-    QString display_;
-    int maximum_ = 0;
-    int ddcMaximum_ = 0;
-    QStringList ddcTarget_;
+    struct Target {
+        QString path;
+        QStringList ddc;
+        int maximum = 0;
+        int current = 0;
+    };
+    using Targets = QHash<QString, Target>;
+    Targets targets_;
+    int generation_ = 0;
+    bool scanning_ = false;
     qulonglong cpuTotal_ = 0;
     qulonglong cpuIdle_ = 0;
     QVariant inhibitCookie_;
@@ -333,91 +340,109 @@ private:
         });
     }
 
-    void readBrightness()
+    Q_SLOT void resetDisplays()
     {
-        const QString key = "brightness";
-        if (reading_.contains(key) || busy_.contains(key)) return;
-        reading_.insert(key);
-        call(session(), brightnessService, brightnessPath, properties, "Get",
-             {brightnessService, "DisplaysDBusNames"}, [this, key](const QDBusMessage &reply) {
-            const auto names = qdbus_cast<QDBusVariant>(result(reply)).variant().toStringList();
-            if (names.isEmpty()) {
-                clearBrightness(key);
-                return;
+        ++generation_;
+        scanning_ = false;
+        QVariantMap changes{{"displaysReady", false}};
+        for (const auto &key : targets_.keys()) {
+            deferred_.remove(key);
+            changes[key] = -1;
+        }
+        targets_.clear();
+        update(changes);
+        if (active_) QTimer::singleShot(100, this, &Controls::readBrightness);
+    }
+
+    struct Scan {
+        int generation;
+        QList<OutputInfo> screens;
+        Targets found;
+        int pending = 0;
+        QStringList ambiguous;
+    };
+    using ScanPtr = std::shared_ptr<Scan>;
+
+    void publishDisplays(const ScanPtr &scan)
+    {
+        if (scan->generation != generation_) return;
+        scanning_ = false;
+        QVariantMap changes{{"displaysReady", true}};
+        for (const auto &s : scan->screens) {
+            const auto key = "brightness:" + s.port;
+            const auto target = scan->found.value(s.port);
+            if (busy_.contains(key)) continue;
+            if (target.maximum <= 0) {
+                targets_.remove(key);
+                changes[key] = -1;
+            } else {
+                targets_[key] = target;
+                changes[key] = qBound(0, qRound(100.0 * target.current / target.maximum), 100);
             }
-            const auto paths = names.mid(0, 8);
-            struct Displays {
-                qsizetype pending = 0;
-                QString path;
-                QVariantMap values;
-            };
-            auto displays = std::make_shared<Displays>();
-            displays->pending = paths.size();
-            for (const auto &name : paths) {
-                const QString path = QString(brightnessPath) + '/' + name;
-                call(session(), brightnessService, path, properties, "GetAll", {brightnessInterface},
-                     [this, key, path, displays](const QDBusMessage &displayInfo) {
-                    const auto values = qdbus_cast<QVariantMap>(result(displayInfo));
-                    if (values.value("MaxBrightness").toInt() > 0
-                        && values.value("Label").toString().contains("Odyssey G5")) {
-                        displays->path = path;
-                        displays->values = values;
-                    }
-                    if (--displays->pending != 0) return;
-                    if (displays->path.isEmpty()) {
-                        clearBrightness(key);
-                        return;
-                    }
-                    reading_.remove(key);
-                    if (busy_.contains(key)) return;
-                    maximum_ = displays->values.value("MaxBrightness").toInt();
-                    display_ = displays->path;
-                    update({{key, qBound(0, qRound(100.0 * displays->values.value("Brightness").toInt() / maximum_), 100)}});
+        }
+        update(changes);
+    }
+
+    void readExternal(const ScanPtr &scan)
+    {
+        if (scan->generation != generation_) return;
+        QStringList missing;
+        for (const auto &s : scan->screens)
+            if (!s.internal() && !scan->found.contains(s.port) && !busy_.contains("brightness:" + s.port))
+                missing << s.port;
+        if (missing.isEmpty() || QStandardPaths::findExecutable("ddcutil").isEmpty())
+            return publishDisplays(scan);
+        run("ddcutil", {"detect", "--brief"}, [this, scan, missing](bool ok, const QString &listing) {
+            if (scan->generation != generation_) return;
+            if (!ok) return publishDisplays(scan);
+            const auto detected = ddcTargets(listing);
+            for (const auto &port : missing) {
+                const auto args = detected.value(port);
+                if (args.isEmpty()) continue;
+                ++scan->pending;
+                run("ddcutil", args + QStringList{"getvcp", "10", "--terse"},
+                    [this, scan, args, port](bool received, const QString &output) {
+                    static const QRegularExpression vcp(R"(^VCP 10 C (\d+) (\d+)$)");
+                    const auto result = vcp.match(output);
+                    if (received && result.hasMatch())
+                        scan->found[port] = {{}, args, result.captured(2).toInt(), result.captured(1).toInt()};
+                    if (--scan->pending == 0) publishDisplays(scan);
                 });
             }
+            if (!scan->pending) publishDisplays(scan);
         });
     }
 
-    void clearBrightness(const QString &key)
+    void readBrightness()
     {
-        reading_.remove(key);
-        if (busy_.contains(key)) return;
-        display_.clear();
-        update({{key, -1}});
-    }
-
-    void finishDdc(int level, int maximum)
-    {
-        const QString key = "brightness2";
-        reading_.remove(key);
-        ddcMaximum_ = maximum;
-        update({{key, level}});
-        if (deferred_.contains(key)) act(key, deferred_.take(key));
-    }
-
-    void readDdc()
-    {
-        const QString key = "brightness2";
-        if (reading_.contains(key) || busy_.contains(key)) return;
-        reading_.insert(key);
-        run("ddcutil", {"detect", "--brief"}, [this](bool ok, const QString &listing) {
-            ddcTarget_ = ok ? ddcTarget(listing) : QStringList{};
-            if (ddcTarget_.isEmpty()) {
-                finishDdc(-1, 0);
-                return;
+        if (!active_ || scanning_) return;
+        scanning_ = true;
+        auto scan = std::make_shared<Scan>();
+        scan->generation = generation_;
+        for (const auto screen : QGuiApplication::screens())
+            scan->screens.append({screen->name(), screen->model().trimmed()});
+        call(session(), brightnessService, brightnessPath, properties, "Get",
+             {brightnessService, "DisplaysDBusNames"}, [this, scan](const QDBusMessage &reply) {
+            if (scan->generation != generation_) return;
+            const auto names = qdbus_cast<QDBusVariant>(result(reply)).variant().toStringList();
+            scan->pending = names.size();
+            if (!scan->pending) return readExternal(scan);
+            for (const auto &name : names) {
+                const QString path = QString(brightnessPath) + '/' + name;
+                call(session(), brightnessService, path, properties, "GetAll", {brightnessInterface},
+                     [this, scan, path](const QDBusMessage &info) {
+                    const auto values = qdbus_cast<QVariantMap>(result(info));
+                    const auto port = powerPort(scan->screens, values.value("Label").toString(),
+                                                values.value("IsInternal").toBool());
+                    if (!port.isEmpty() && values.contains("Brightness") && values.value("MaxBrightness").toInt() > 0) {
+                        if (scan->found.contains(port)) scan->ambiguous << port;
+                        scan->found[port] = {path, {}, values.value("MaxBrightness").toInt(), values.value("Brightness").toInt()};
+                    }
+                    if (--scan->pending) return;
+                    for (const auto &duplicate : scan->ambiguous) scan->found.remove(duplicate);
+                    readExternal(scan);
+                });
             }
-            auto args = ddcTarget_;
-            args << "getvcp" << "10" << "--terse";
-            run("ddcutil", args, [this](bool received, const QString &output) {
-                static const QRegularExpression vcp(R"(^VCP 10 C (\d+) (\d+)$)");
-                const auto result = vcp.match(output);
-                const int maximum = result.captured(2).toInt();
-                if (!received || !result.hasMatch() || maximum <= 0) {
-                    finishDdc(-1, 0);
-                    return;
-                }
-                finishDdc(qBound(0, qRound(100.0 * result.captured(1).toInt() / maximum), 100), maximum);
-            });
         });
     }
 
@@ -428,17 +453,18 @@ private:
         reading_.insert(key);
         run("nmcli", {"-t", "-e", "no", "-f", "DEVICE,TYPE,STATE", "device"},
             [this, key](bool ok, const QString &output) {
-            const auto lines = output.split('\n').filter(QRegularExpression(R"(:ethernet:connected$)"));
+            const auto lines = output.split('\n').filter(QRegularExpression(R"(:(ethernet|wifi|gsm|cdma):connected$)"));
             if (!ok || lines.isEmpty()) {
                 reading_.remove(key);
-                update({{key, false}, {"interface", QString{}}, {"ip", QString{}}});
+                update({{key, false}, {"networkType", QString{}}, {"interface", QString{}}, {"ip", QString{}}});
                 return;
             }
+            const auto type = lines.first().section(':', 1, 1);
             const QString device = lines.first().section(':', 0, 0);
             run("nmcli", {"-g", "IP4.ADDRESS", "device", "show", device},
-                [this, key, device](bool success, const QString &address) {
+                [this, key, device, type](bool success, const QString &address) {
                 reading_.remove(key);
-                update({{key, true}, {"interface", device},
+                update({{key, true}, {"networkType", type}, {"interface", device},
                         {"ip", success ? address.section('\n', 0, 0).section('/', 0, 0) : QString{}}});
             });
         });
@@ -495,7 +521,6 @@ private:
         readAudio(false);
         readAudio(true);
         readBrightness();
-        readDdc();
         readNetwork();
         readNight();
         readPerformance();

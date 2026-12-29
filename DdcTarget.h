@@ -1,29 +1,56 @@
 #pragma once
+#include <QHash>
 #include <QRegularExpression>
 #include <QStringList>
 
-inline QStringList ddcTarget(const QString &listing)
+struct OutputInfo {
+    QString port, model;
+    bool internal() const {
+        static const QRegularExpression builtin("^(eDP|LVDS|DSI)(-|$)", QRegularExpression::CaseInsensitiveOption);
+        return builtin.match(port).hasMatch();
+    }
+};
+
+inline QString powerPort(const QList<OutputInfo> &screens, const QString &label, bool internal)
 {
-    static const QRegularExpression connector(R"(^DRM connector:\s+\S+-DP-2$)");
-    static const QRegularExpression monitor(R"(^Monitor:\s+HKM:MCR-VLK24BL01:([A-Za-z0-9._-]+)$)");
-    QString serial;
-    QStringList detected;
-    bool selected = false;
+    QStringList matches;
+    for (const auto &s : screens) {
+        if (internal ? s.internal() :
+            (!s.internal() && (label == s.port || (!s.model.isEmpty() &&
+              (label.compare(s.model, Qt::CaseInsensitive) == 0 ||
+               label.endsWith(" " + s.model, Qt::CaseInsensitive))))))
+            matches << s.port;
+    }
+    return matches.size() == 1 ? matches.first() : QString{};
+}
+
+inline QHash<QString, QStringList> ddcTargets(const QString &listing)
+{
+    static const QRegularExpression connector(R"(^DRM connector:\s+card\d+-(\S+)$)");
+    static const QRegularExpression monitor(R"(^Monitor:\s+([A-Za-z]{3}):([^:]+):([A-Za-z0-9._-]+)$)");
+    QHash<QString, QStringList> targets;
+    QStringList seen, ports;
+    QString port;
     for (const auto &raw : listing.split('\n')) {
         const auto line = raw.trimmed();
-        if (line.isEmpty() || line.startsWith("Display ") || line.startsWith("DRM connector:"))
-            selected = connector.match(line).hasMatch();
+        if (line.isEmpty() || line.startsWith("Display ") || line.startsWith("Invalid display"))
+            port.clear();
+        if (line.startsWith("DRM connector:")) {
+            port = connector.match(line).captured(1);
+            ports << port;
+        }
         if (!line.startsWith("Monitor:")) continue;
         const auto match = monitor.match(line);
         if (match.hasMatch()) {
-            detected.append(match.captured(1));
-            if (selected) {
-                if (!serial.isEmpty()) return {};
-                serial = detected.last();
-            }
+            const auto serial = match.captured(3);
+            seen << serial;
+            if (!port.isEmpty() && !serial.startsWith('-') && !match.captured(2).startsWith('-'))
+                targets[port] = {"--mfg", match.captured(1), "--model", match.captured(2), "--sn", serial};
         }
-        selected = false;
+        port.clear();
     }
-    if (serial.isEmpty() || detected.count(serial) != 1) return {};
-    return {"--mfg", "HKM", "--model", "MCR-VLK24BL01", "--sn", serial};
+    targets.removeIf([&](auto it) {
+        return ports.count(it.key()) != 1 || seen.count(it.value().last()) != 1;
+    });
+    return targets;
 }

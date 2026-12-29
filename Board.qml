@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Effects
+import org.kde.coreaddons as CoreAddons
 import "engine4" as Backend
 
 OrlaSurface {
@@ -20,10 +21,16 @@ OrlaSurface {
     readonly property int mouseIndex: Math.max(0, devices.findIndex(device => device.id === mouseId))
     readonly property var p: prefs.data
     readonly property var mouse: devices[mouseIndex] || ({})
-    readonly property var titles: ({"audio":"Áudio","mouse":"Mouse","keyboard":"Teclado","notifications":"Notificações","desktops":"Áreas de trabalho","monitor":"Monitor do sistema","network":"Ethernet","displays":"Monitores","dark":"Modo escuro","night":"Luz noturna","awake":"Não dormir","mic":"Microfone","settings":"Aparência do Orla","power":"Energia","lock":"Bloquear sessão"})
+    readonly property var titles: ({"audio":"Áudio","mouse":"Mouse","keyboard":"Teclado","notifications":"Notificações","desktops":"Áreas de trabalho","monitor":"Monitor do sistema","network":networkName,"displays":"Monitores","dark":"Modo escuro","night":"Luz noturna","awake":"Não dormir","mic":"Microfone","settings":"Aparência do Orla","power":"Energia","lock":"Bloquear sessão"})
     Backend.Preferences { id:prefs; onError: msg=>root.message(msg) }
     Backend.DesktopControls { id: controls }
-    readonly property string userName: controls.user()
+    CoreAddons.KUser { id: account }
+    readonly property string userName: account.fullName.trim() || account.loginName || "Usuário"
+    readonly property string networkName: s.networkType === "wifi" ? "Wi-Fi" :
+        s.networkType === "ethernet" ? "Ethernet" : s.networkType ? "Rede móvel" : "Rede"
+    property var screens: Qt.application.screens
+    readonly property int screenCount: screens.length
+    readonly property int quickCount: screenCount <= 2 ? screenCount : 0
     property string up: controls.uptime()
     onOpenedChanged: {
         controls.setActive(opened)
@@ -202,7 +209,7 @@ OrlaSurface {
                     Accessible.name: "Carregando foto"
                 }
                 Image {
-                    id: avatar; anchors.fill: parent; source: "file:///var/lib/AccountsService/icons/"+userName
+                    id: avatar; anchors.fill: parent; source: account.faceIconUrl
                     fillMode: Image.PreserveAspectCrop
                     smooth:true; mipmap:true; cache:false
                     layer.textureSize:Qt.size(256,256); layer.smooth:true; layer.mipmap:true
@@ -250,8 +257,8 @@ OrlaSurface {
                     }
                 }
             }
-            Tile { title:"Ethernet"; detail:s.network?"Conectada":"Sem conexão"; selected:!!s.network; glyph:"network"; module:"network" }
-            Tile { title:"Monitores"; detail:Qt.application.screens.length+" em uso"; glyph:"display"; module:"displays" }
+            Tile { title:root.networkName; detail:s.network?"Conectada":"Sem conexão"; selected:!!s.network; glyph:s.networkType==="wifi"?"wifi":"network"; module:"network" }
+            Tile { title:root.screenCount===1?"Monitor":"Monitores"; detail:root.screenCount+" em uso"; glyph:"display"; module:"displays" }
             Tile { title:"Modo escuro"; detail:selected?"Ativado":"Desativado"; selected:!!s.dark; glyph:"dark"; module:"dark" }
             Tile { title:"Luz noturna"; detail:selected?"Ativada":"Desativada"; selected:!!s.night; glyph:"night"; module:"night" }
             Tile { title:"Não dormir"; detail:selected?"Ativado":"Desativado"; selected:!!s.awake; glyph:"awake"; module:"awake" }
@@ -259,9 +266,32 @@ OrlaSurface {
         }
         Row {
             spacing:root.md
-            Level { title:"Som"; key:"volume"; glyph:s.muted?"muted":"volume" }
-            Level { connector:"DP-1"; key:"brightness" }
-            Level { connector:"DP-2"; key:"brightness2" }
+            Level {
+                width: root.screenCount === 0 ? 632 : root.screenCount === 2 ? 200 : 308
+                title:"Som"; key:"volume"; glyph:s.muted?"muted":"volume"
+            }
+            Repeater {
+                model: root.quickCount
+                Level {
+                    required property int index
+                    objectName: "OrlaPercent"
+                    width: root.screenCount === 1 ? 308 : 200
+                    connector: root.screens[index]?.name || ""
+                    key: "brightness:" + connector
+                    title: root.screenCount === 1 ? "Brilho" : connector || "Tela " + (index + 1)
+                }
+            }
+            Action {
+                visible: root.screenCount > 2
+                width: 308; height: 60
+                hint: "Ajustar brilho de " + root.screenCount + " telas"
+                onClicked: root.launch("displays")
+                contentItem: Row {
+                    leftPadding: root.md; spacing: root.sm
+                    IconSlot { anchors.verticalCenter: parent.verticalCenter; kind: "sun"; ink:root.ink }
+                    LabelText { anchors.verticalCenter: parent.verticalCenter; text: "Brilho · " + root.screenCount + " telas"; font:root.fonts.label }
+                }
+            }
         }
     }
     component Level: Slider {
@@ -273,7 +303,7 @@ OrlaSurface {
         property string key
         property string connector: ""
         property string title: connector
-        readonly property string displayLabel: connector ? root.monitorLabel(connector, Qt.application.screens) : ""
+        readonly property string displayLabel: connector ? root.monitorLabel(connector, root.screens) : ""
         readonly property string controlName: connector ? "Brilho de " + displayLabel : title
         property string glyph:"sun"
         property int actual: key==="opacity"?p.opacity:key==="speed"?(root.mouse.speed??-1):(s[key]??-1)
@@ -285,13 +315,17 @@ OrlaSurface {
         Accessible.name: controlName
         Accessible.description: enabled ? "Em porcentagem" : "Indisponível"
         Binding on value { value:Math.max(level.from,level.actual); when: !level.pressed && ((!send.running && !hold.running) || (level.key === "speed" && level.targetMouse !== root.mouse.id)); restoreMode:Binding.RestoreNone }
+        onKeyChanged: {
+            send.stop()
+            hold.stop()
+        }
         onMoved: {
             targetMouse = root.mouse.id || ""
             targetValue = Math.round(value)
             send.restart()
         }
         Timer {
-            id:send; interval:level.key==="brightness2" || level.key==="speed"?250:100
+            id:send; interval:level.key.startsWith("brightness:") || level.key==="speed"?250:100
             onTriggered: {
                 hold.restart()
                 if (level.key === "speed") {
@@ -440,19 +474,29 @@ OrlaSurface {
                     }
                     Column {
                         visible:body.view==="displays"; spacing:root.md
-                        Level { width:600; connector:"DP-1"; title:displayLabel; key:"brightness" }
-                        Level { width:600; connector:"DP-2"; title:displayLabel; key:"brightness2" }
-                        DataState {
-                            id: displayState
-                            visible: s.brightness < 0 || s.brightness2 < 0
-                            waiting: "Consultando o brilho dos monitores…"
-                            empty: "Brilho indisponível em uma ou mais telas"
+                        Repeater {
+                            id: displayList
+                            objectName: "displayList"
+                            model: root.screenCount
+                            Level {
+                                required property int index
+                                width: 600
+                                connector: root.screens[index]?.name || ""
+                                key: "brightness:" + connector
+                                title: (displayLabel || "Tela " + (index + 1)) +
+                                    (enabled ? "" : root.s.displaysReady ? " · Brilho indisponível" : " · Consultando…")
+                            }
                         }
-                        Info { visible: !displayState.visible; text: "O brilho de cada tela é independente." }
+                        DataState {
+                            visible: !root.screenCount || !root.s.displaysReady
+                            unresolved: !root.s.displaysReady
+                            waiting: "Consultando o brilho dos monitores…"
+                            empty: root.screenCount ? "Brilho indisponível" : "Nenhuma tela detectada"
+                        }
                     }
                     Column {
                         visible:body.view==="network"; spacing:root.md
-                        Info { text:s.network?"Conexão por cabo ativa":"Cabo desconectado" }
+                        Info { text:s.network?root.networkName+" · Conectada":"Sem conexão de rede" }
                         Info { text:"Interface    "+(s.interface||"—") }
                         Info { text:"IPv4         "+(s.ip||"—") }
                         Option { label:"Copiar endereço IPv4"; enabled:!!s.ip; onClicked:{ address.selectAll(); address.copy(); root.message("Endereço copiado.", true) } }
