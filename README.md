@@ -1,24 +1,73 @@
 # Orla para KDE Plasma 6
 
-Cinco widgets para a barra ou a área de trabalho do Linux. Cada um pode ser adicionado separadamente. Eles usam a fonte e as cores do KDE, com transparência e desfoque quando o efeito está ativo no KWin.
+O Orla reúne cinco widgets para a barra e a área de trabalho do Plasma. Você escolhe quais usar e onde colocar cada um. A fonte e as cores acompanham o sistema.
 
-| Widget | Funções |
-| --- | --- |
-| Controles do desktop | Áudio, microfone, monitores, rede, tema e energia |
-| Player | Reprodução via MPRIS, capa e letras sincronizadas |
-| Relógio | Hora, alarmes, cronômetro e temporizador |
-| Calendário | Navegação por mês e ano |
-| Sistema | Sensores de hardware e gerenciamento de processos |
+[Baixar o código em ZIP](https://github.com/kanashix/Orla/archive/refs/heads/main.zip) · [Instalar no Arch Linux ou CachyOS](#instalação) · [Compatibilidade](#compatibilidade)
 
-## Instalação no Arch Linux e CachyOS
+## Galeria
 
-Em uma sessão do Plasma 6, instale as dependências que faltarem. A compilação usa C++20, CMake 3.20 ou posterior, Qt 6 e KDE Frameworks 6.
+Clique em uma captura para ver os detalhes em tamanho original.
+
+### Controles do desktop
+
+Ajuste o som e o brilho de cada monitor ou alterne o modo escuro e a luz noturna.
+
+| Breeze Claro | Breeze Escuro |
+| :---: | :---: |
+| [![Painel com atalhos de rede, energia e microfone, volume e dois controles de brilho no tema claro](docs/capturas/painel-claro.png)](docs/capturas/painel-claro.png) | [![Painel com atalhos de rede, energia e microfone, volume e dois controles de brilho no tema escuro](docs/capturas/painel-escuro.png)](docs/capturas/painel-escuro.png) |
+
+### Player
+
+Controle a reprodução, escolha o aplicativo de mídia e acompanhe a letra sincronizada quando disponível.
+
+| Breeze Claro | Breeze Escuro |
+| :---: | :---: |
+| [![Player com capa do pinguim, faixa de demonstração no VLC e controles de reprodução no tema claro](docs/capturas/player-claro.png)](docs/capturas/player-claro.png) | [![Player com capa do pinguim, faixa de demonstração no VLC e controles de reprodução no tema escuro](docs/capturas/player-escuro.png)](docs/capturas/player-escuro.png) |
+
+### Relógio
+
+Use o mostrador analógico e digital ou abra as abas de alarme, cronômetro e temporizador.
+
+| Breeze Claro | Breeze Escuro |
+| :---: | :---: |
+| [![Relógio com ponteiros, horário digital, data e atalhos das três ferramentas no tema claro](docs/capturas/relogio-claro.png)](docs/capturas/relogio-claro.png) | [![Relógio com ponteiros, horário digital, data e atalhos das três ferramentas no tema escuro](docs/capturas/relogio-escuro.png)](docs/capturas/relogio-escuro.png) |
+
+### Calendário
+
+Consulte os feriados ou passe da visão mensal para o ano inteiro. Clique no dia em destaque no cabeçalho para voltar a hoje.
+
+| Breeze Claro | Breeze Escuro |
+| :---: | :---: |
+| [![Calendário mensal com o dia selecionado e o número da semana no tema claro](docs/capturas/calendario-claro.png)](docs/capturas/calendario-claro.png) | [![Calendário mensal com o dia selecionado e o número da semana no tema escuro](docs/capturas/calendario-escuro.png)](docs/capturas/calendario-escuro.png) |
+
+### Sistema
+
+Confira o uso de CPU, memória e disco. As outras abas mostram gráficos e processos em execução.
+
+| Breeze Claro | Breeze Escuro |
+| :---: | :---: |
+| [![Monitor com uso da CPU, RAM, swap e disco, temperatura e tráfego de rede no tema claro](docs/capturas/sistema-claro.png)](docs/capturas/sistema-claro.png) | [![Monitor com uso da CPU, RAM, swap e disco, temperatura e tráfego de rede no tema escuro](docs/capturas/sistema-escuro.png)](docs/capturas/sistema-escuro.png) |
+
+As capturas usam os componentes do Orla sobre um fundo neutro. No desktop, o desfoque depende do efeito do KWin e da transparência da barra.
+
+## Instalação
+
+No Arch Linux ou CachyOS com Plasma 6, instale as dependências de compilação e execução.
 
 ```sh
-sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-5compat kwindowsystem kirigami plasma-workspace plasma5support plasma-pa libksysguard knotifications python python-dbus
+sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-5compat \
+  kwindowsystem kirigami plasma-workspace plasma5support plasma-pa libksysguard \
+  knotifications python python-dbus
 ```
 
-Extraia o ZIP ou clone o repositório e abra o terminal na pasta que contém `CMakeLists.txt`. Execute como usuário comum.
+Extraia o [ZIP](https://github.com/kanashix/Orla/archive/refs/heads/main.zip) e abra um terminal na pasta que contém `CMakeLists.txt`. Se preferir usar Git, execute estes comandos para obter o código e entrar na pasta do projeto.
+
+```sh
+git clone https://github.com/kanashix/Orla.git
+cd Orla
+```
+
+Compile e instale na sua conta, sem `sudo`.
 
 ```sh
 cmake -S . -B build -G Ninja
@@ -26,16 +75,36 @@ cmake --build build
 cmake --install build --prefix "$HOME/.local"
 ```
 
-Isso instala os cinco pacotes em `~/.local/share/plasma/plasmoids` e o ícone do painel em `~/.local/share/icons`. Se já houver uma versão local, os arquivos de mesmo nome serão atualizados. Encerre a sessão e entre novamente. No modo de edição do Plasma, abra **Adicionar widgets**, pesquise **Orla** e arraste os widgets desejados para a barra. A instalação preserva a organização da barra.
+Encerre a sessão e entre novamente. No modo de edição do Plasma, abra **Adicionar widgets**, pesquise **Orla** e arraste cada widget para a barra ou a área de trabalho.
 
-## Compatibilidade e dados
+O instalador copia os cinco pacotes para `~/.local/share/plasma/plasmoids` e o ícone para `~/.local/share/icons`. Para atualizar uma cópia clonada, rode `git pull --ff-only` e repita a compilação e a instalação. A atualização substitui os arquivos de mesmo nome e preserva a disposição dos widgets.
 
-- O painel usa PowerDevil, NetworkManager, PipeWire e WirePlumber para os controles correspondentes. O brilho está configurado para um Odyssey G5 e um HKM MCR-VLK24BL01 em DP-2 com DDC/CI e `ddcutil`. O segundo monitor é identificado em tempo de execução. Outros modelos podem exigir ajustes em `Controls.h` e `Board.qml`.
-- O Player lê metadados do reprodutor via MPRIS. Na falta de letras locais, pode enviar título e artista ao [LRCLIB](https://lrclib.net/docs) por HTTPS. O áudio fica no computador.
-- Sistema usa os sensores do Plasma e lê processos em `/proc`. Alarmes exigem uma sessão ativa e não acordam a máquina. O Plasma guarda as preferências por instância e o painel usa também `~/.config/Orla/widget.ini`.
-- A extensão opcional `orla_percent.py` ajusta a leitura de percentuais pelo Orca. A instalação padrão deixa a extensão desativada. Para usá-la, com o Orca encerrado, execute `install -Dm600 orla_percent.py "${XDG_DATA_HOME:-$HOME/.local/share}/orca/extensions/orla_percent.py"` e depois `orca --approve-extension orla_percent.py` em uma versão compatível.
+## Compatibilidade
 
-## Verificação
+- **Monitores.** O controle de brilho reconhece um Odyssey G5 via PowerDevil e um HKM MCR-VLK24BL01 em DP-2 via `ddcutil`. O segundo monitor precisa de DDC/CI ativo. Para outros modelos, confira [Controls.h](Controls.h), [DdcTarget.h](DdcTarget.h) e [Board.qml](Board.qml).
+- **Áudio e rede.** Os controles usam PipeWire, WirePlumber e NetworkManager. Os módulos privados de volume e MPRIS podem mudar entre versões do Plasma.
+- **Alarmes.** Os avisos exigem uma sessão ativa. O relógio não acorda o computador.
+
+### Dados e privacidade
+
+O Player lê os dados da faixa por MPRIS. Se não encontrar letras locais, pode enviar o título e o artista ao [LRCLIB](https://lrclib.net/docs) por HTTPS. O áudio fica no computador.
+
+O monitor usa os sensores do Plasma e lê a lista de processos em `/proc`. O Plasma guarda as preferências de cada instância. O painel também usa `~/.config/Orla/widget.ini`.
+
+### Leitor de tela Orca
+
+A [extensão opcional](orla_percent.py) ajusta a leitura dos percentuais. A instalação padrão não a ativa. Se a sua versão do Orca aceita extensões, feche o leitor e execute na pasta do projeto.
+
+```sh
+install -Dm600 orla_percent.py "${XDG_DATA_HOME:-$HOME/.local/share}/orca/extensions/orla_percent.py"
+orca --approve-extension orla_percent.py
+```
+
+Abra o Orca novamente. Para desativar a extensão, execute `orca --revoke-extension orla_percent.py` e reinicie o leitor.
+
+## Desenvolvimento e testes
+
+A compilação usa C++20, CMake 3.20 ou posterior, Qt 6 e KDE Frameworks 6. O conjunto foi testado no CachyOS com Plasma 6.
 
 Após compilar, rode os comandos abaixo na raiz do projeto. O teste `board` exige uma sessão com áudio e ambos os monitores configurados. Os testes de calendário usam Node.js.
 
@@ -47,6 +116,6 @@ python3 -B -m unittest test_orla_percent
 node tests/calendar.cjs
 ```
 
-O conjunto foi verificado em CachyOS com Plasma 6. A aparência do desfoque depende do compositor. Os módulos privados de volume e MPRIS podem mudar entre versões do Plasma.
+## Créditos
 
-O [ícone do painel](ICONS.md) foi inspirado no Tux. Referência visual dos widgets [DarkShadowShell](https://github.com/shadowww-dev/DarkShadowShell/blob/main/assets/shots/control-center.webp), de shadowww-dev.
+O [pinguim do painel](ICONS.md) é um desenho original inspirado no Tux. A interface tem como referência o [DarkShadowShell](https://github.com/shadowww-dev/DarkShadowShell/blob/main/assets/shots/control-center.webp), de shadowww-dev.
