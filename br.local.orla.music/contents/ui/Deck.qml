@@ -4,6 +4,7 @@ import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
 import org.kde.plasma.private.mpris as Mpris
+import org.kde.plasma.private.volume as Volume
 
 Item {
     id: root
@@ -40,19 +41,19 @@ Item {
             OrlaSections {
                 id: tabs
                 current: root.page
-                model: [Ki.KI18n.i18nd("orla", "Player"),Ki.KI18n.i18nd("orla", "Lyrics"),Ki.KI18n.i18nd("orla", "Apps"),Ki.KI18n.i18nd("orla", "Sources")]
+                model: [Ki.KI18n.i18nd("orla", "Player"),Ki.KI18n.i18nd("orla", "Lyrics"),Ki.KI18n.i18nd("orla", "Apps"),Ki.KI18n.i18nd("orla", "Sources"),Ki.KI18n.i18nd("orla", "Audio output")]
                 Key {
                     activeFocusOnTab: activeFocus || active
                     required property int index
                     required property string modelData
                     text: modelData
-                    glyph: ["wave","lyrics","mix","bars"][index]
+                    glyph: ["wave","lyrics","mix","bars","volume"][index]
                     active: root.page===index
                     caption: active
                     padding: 0
                     property real expansion: active ? 1 : 0
                     Behavior on expansion { NumberAnimation { duration: Orla.duration; easing.type: Easing.OutCubic } }
-                    Layout.preferredWidth: Orla.tabWidth(root.width, 4, expansion)
+                    Layout.preferredWidth: Orla.tabWidth(root.width, tabs.count, expansion)
                     Layout.minimumWidth: 0
                     Layout.preferredHeight: Orla.tabSize
                     onClicked: root.page=index
@@ -67,7 +68,7 @@ Item {
             }
         }
         Pages {
-            currentIndex: root.page === 0 && !root.p ? 4 : root.page
+            currentIndex: root.page === 0 && !root.p ? tabs.count : root.page
             Layout.fillWidth: true
             Layout.fillHeight: true
             ColumnLayout {
@@ -196,17 +197,47 @@ Item {
             }
             Words { id: words; seconds: root.position; trackKey: JSON.stringify([root.p?.identity || "",root.p?.track || "",root.p?.artist || "",root.p?.album || "",Math.round((root.p?.length || 0)/1000000)]) }
             Mixer {}
-            ListView {
+            Choices {
+                model: root.sources
+                onPicked: index => { root.sources.currentIndex=index; root.page=0 }
+            }
+            Choices {
+                objectName: "audioOutputs"
+                outputs: true
+                model: Volume.PulseObjectFilterModel {
+                    sourceModel: Volume.SinkModel {}
+                    filterOutInactiveDevices: true
+                }
+            }
+            component Choices: ListView {
                 id: players
+                property bool outputs: false
+                signal picked(int index)
+                Timer {
+                    id: confirmation
+                    property string requested
+                    interval: 2000
+                    onTriggered: {
+                        if (requested && requested !== Volume.Server.defaultSink?.name) {
+                            failure.restart()
+                        }
+                    }
+                }
+                Timer { id: failure; interval: 3500 }
+                Connections {
+                    target: Volume.Server
+                    function onDefaultSinkChanged() {
+                        if (Volume.Server.defaultSink?.name === confirmation.requested) confirmation.stop()
+                    }
+                }
                 Accessible.role: Accessible.List
-                Accessible.name: Ki.KI18n.i18nd("orla", "Available players")
+                Accessible.name: outputs ? Ki.KI18n.i18nd("orla", "Audio output") : Ki.KI18n.i18nd("orla", "Available players")
                 boundsBehavior: Flickable.StopAtBounds
                 readonly property real rowWidth: width - sourceBar.gutter
                 ScrollBar.vertical: OrlaScrollBar { id: sourceBar }
                 clip: true
                 displayMarginBeginning: Math.max(0, contentHeight)
                 displayMarginEnd: displayMarginBeginning
-                model: root.sources
                 spacing: Orla.gap
                 delegate: Button {
                     id: playerChoice
@@ -218,8 +249,13 @@ Item {
                     width: players.rowWidth
                     height: background.implicitHeight
                     padding: 0
-                    text: index===0 ? Ki.KI18n.i18nd("orla", "Automatic") : model.display || model.identity || Ki.KI18n.i18nd("orla", "Player ") + (index+1)
-                    readonly property bool chosen: root.sources.currentIndex === index
+                    readonly property var sink: players.outputs ? model.PulseObject : null
+                    readonly property bool pending: !!sink && confirmation.running && confirmation.requested === sink.name && !chosen
+                    Accessible.name: text
+                    Accessible.description: stateLabel.text
+                    text: players.outputs ? (sink?.description || sink?.name || "")
+                        : index===0 ? Ki.KI18n.i18nd("orla", "Automatic") : model.display || model.identity || Ki.KI18n.i18nd("orla", "Player ") + (index+1)
+                    readonly property bool chosen: players.outputs ? !!sink && Volume.Server.defaultSink === sink : players.model.currentIndex === index
                     Accessible.role: Accessible.RadioButton
                     Accessible.checkable: true
                     checked: chosen
@@ -230,13 +266,16 @@ Item {
                             anchors.right: stateLabel.left; anchors.rightMargin: Orla.gap
                             anchors.verticalCenter: parent.verticalCenter
                             text: playerChoice.text; font: Orla.fonts.label
+                            wrapMode: Text.Wrap
+                            maximumLineCount: players.outputs && parent.height >= 2 * Math.max(1, font.pixelSize) + Orla.inset ? 2 : 1
                             color: sourceRow.foreground
                         }
                         LabelText {
                             id: stateLabel
                             anchors.right: mark.left; anchors.rightMargin: Orla.gap
                             anchors.verticalCenter: parent.verticalCenter
-                            text: playerChoice.chosen ? Ki.KI18n.i18nd("orla", "In use") : ""
+                            text: playerChoice.pending ? Ki.KI18n.i18nd("orla", "Switching…")
+                                : playerChoice.chosen ? Ki.KI18n.i18nd("orla", "In use") : ""
                             font: Orla.fonts.caption; color: sourceRow.secondary
                         }
                         OrlaCheck {
@@ -254,9 +293,30 @@ Item {
                         chosen: playerChoice.chosen
                         highlighted: playerChoice.hovered || playerChoice.down
                     }
-                    onClicked: { root.sources.currentIndex=index; root.page=0 }
+                    onClicked: {
+                        if (!players.outputs) players.picked(index)
+                        else if (sink) {
+                            failure.stop()
+                            if (chosen && !confirmation.running) return
+                            confirmation.requested = sink.name
+                            confirmation.restart()
+                            sink.default = true
+                        }
+                    }
                 }
-                OrlaNotice { anchors.centerIn: parent; width: parent.width; fonts: Orla.fonts; kind: OrlaNotice.Empty; visible: players.count===0; title: Ki.KI18n.i18nd("orla", "No players available") }
+                OrlaNotice {
+                    anchors.centerIn: parent; width: parent.width; fonts: Orla.fonts
+                    kind: OrlaNotice.Empty; visible: players.count===0
+                    title: players.outputs ? Ki.KI18n.i18nd("orla", "No audio outputs available") : Ki.KI18n.i18nd("orla", "No players available")
+                }
+                header: OrlaNotice {
+                    width: players.rowWidth
+                    height: visible ? implicitHeight : 0
+                    visible: failure.running && players.count > 0
+                    fonts: Orla.fonts; kind: OrlaNotice.Error
+                    title: Ki.KI18n.i18nd("orla", "Could not switch audio output")
+                    onVisibleChanged: if (visible) players.positionViewAtBeginning()
+                }
             }
             Item {
                 OrlaNotice {

@@ -6,6 +6,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "Could not switch audio output"
+msgstr "No se pudo cambiar la salida de audio"
+
+msgid "Switching…"
+msgstr "Cambiando…"
+
+msgid "Audio output"
+msgstr "Salida de audio"
+
+msgid "No audio outputs available"
+msgstr "No hay salidas de audio disponibles"
+
 msgid "Audio"
 msgstr "Audio"
 

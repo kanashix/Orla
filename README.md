@@ -52,6 +52,8 @@ Ajuste o som e o brilho de cada monitor ou alterne o modo escuro e a luz noturna
 
 Controle a reprodução, escolha o aplicativo de mídia e acompanhe a letra sincronizada quando disponível.
 
+Abra **Saída de áudio** (ícone de alto-falante ou `Ctrl+5`) para trocar a saída padrão do sistema. O Player usa o serviço de áudio do Plasma, compatível com PulseAudio e PipeWire via PipeWire-Pulse. Aplicativos configurados para uma saída específica podem continuar nela.
+
 | Breeze Claro | Breeze Escuro |
 | :---: | :---: |
 | [![Player com capa do pinguim, faixa de demonstração no VLC e controles de reprodução no tema claro](docs/capturas/player-claro.png)](docs/capturas/player-claro.png) | [![Player com capa do pinguim, faixa de demonstração no VLC e controles de reprodução no tema escuro](docs/capturas/player-escuro.png)](docs/capturas/player-escuro.png) |
