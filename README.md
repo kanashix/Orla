@@ -12,9 +12,19 @@ curl -fsSL https://raw.githubusercontent.com/kanashix/Orla/main/install.sh | bas
 
 O [instalador](install.sh) baixa e compila a versão atual na sua conta. Se faltarem dependências, o Pacman pede confirmação. Execute sem `sudo`.
 
-Encerre a sessão e entre novamente. Abra **Adicionar widgets**, procure **Orla** e arraste os widgets que quiser para a barra ou a área de trabalho. A atualização preserva o layout.
+Encerre a sessão e entre novamente. Abra **Adicionar widgets**, procure **Orla** e arraste os widgets que quiser para a barra ou a área de trabalho.
 
 [Baixar o código em ZIP](https://github.com/kanashix/Orla/archive/refs/heads/main.zip) · [Instalação manual](#instalação-manual) · [Compatibilidade](#compatibilidade)
+
+## Atualização rápida
+
+**O mesmo comando de instalação também atualiza o Orla.** Execute-o novamente no terminal, sem `sudo` e sem desinstalar a versão anterior.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kanashix/Orla/main/install.sh | bash
+```
+
+O instalador baixa e compila a versão mais recente do projeto e preserva a posição dos widgets na barra e na área de trabalho. Quando terminar, encerre a sessão e entre novamente para carregar a nova versão.
 
 ## Desinstalação rápida
 
