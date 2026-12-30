@@ -16,6 +16,16 @@ Encerre a sessão e entre novamente. Abra **Adicionar widgets**, procure **Orla*
 
 [Baixar o código em ZIP](https://github.com/kanashix/Orla/archive/refs/heads/main.zip) · [Instalação manual](#instalação-manual) · [Compatibilidade](#compatibilidade)
 
+## Desinstalação rápida
+
+No modo de edição do Plasma, retire os widgets do Orla da barra e da área de trabalho para evitar espaços com erro. Depois, execute sem `sudo`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kanashix/Orla/main/uninstall.sh | bash
+```
+
+Digite `s` para confirmar ou pressione Enter para cancelar. O [desinstalador](uninstall.sh) remove os cinco pacotes de widgets, o ícone e as traduções da sua conta. Ele preserva os arquivos de configuração, as dependências e a [extensão opcional do Orca](#leitor-de-tela-orca). Encerre a sessão e entre novamente para recarregar o Plasma.
+
 ## Galeria
 
 Clique em uma captura para ver os detalhes em tamanho original.
