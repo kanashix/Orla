@@ -116,7 +116,12 @@ Item {
                         ink: muteButton.muted ? Orla.inverse : Orla.ink
                     }
                 }
-                onClicked: if (row.audioObject) row.audioObject.muted = !row.audioObject.muted
+                onClicked: {
+                    if (!row.audioObject) return
+                    const nextMuted = !row.audioObject.muted
+                    row.audioObject.muted = nextMuted
+                    if (!row.isMain) memory.rememberMute(row.audioObject, nextMuted)
+                }
             }
             Text {
                 id: labelText

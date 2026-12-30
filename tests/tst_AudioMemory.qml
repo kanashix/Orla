@@ -24,6 +24,33 @@ TestCase {
             property var properties: ({})
         }
     }
+    function test_independentMute() {
+        const a = createTemporaryObject(stream, test, {properties: {"application.id": "test.a"}})
+        const b = createTemporaryObject(stream, test, {properties: {"application.id": "test.b"}})
+        const old = controller.createObject(test)
+        old.rememberMute(a, true)
+        old.rememberMute(b, true)
+        old.rememberMute(b, false)
+        old.destroy()
+        wait(0)
+        a.volumeWritable = false
+        a.volume = 24248
+        b.volume = 0
+        b.muted = true
+        inputs.append({PulseObject: a})
+        const memory = createTemporaryObject(controller, test)
+        tryCompare(a, "muted", true)
+        inputs.append({PulseObject: b})
+        tryCompare(b, "muted", false)
+        a.muted = false
+        b.muted = true
+        tryCompare(a, "muted", true, 1000)
+        tryCompare(b, "muted", false, 1000)
+        compare(a.volume, 24248)
+        compare(b.volume, 0)
+        compare(a.deviceIndex, 12)
+        inputs.clear()
+    }
     function test_independentVolumes() {
         const first = createTemporaryObject(stream, test, {properties: {"application.name": "A"}})
         const second = createTemporaryObject(stream, test, {properties: {"application.name": "B"}})

@@ -31,6 +31,13 @@ Item {
         preferences.sync()
     }
 
+    function rememberMute(stream, muted) {
+        const app = key(stream)
+        if (!app) return
+        preferences.setValue("mute/" + app, muted ? "muted" : "audible")
+        preferences.sync()
+    }
+
     function validVolume(level) {
         return Number.isInteger(level) && level >= 0 && level <= 1.5 * Volume.PulseAudio.NormalVolume
     }
@@ -74,11 +81,21 @@ Item {
                 if (stream.volume !== level) stream.volume = level
                 return true
             }
-            // Some clients publish their initial volume after the stream appears.
+            function restoreMute() {
+                if (!app || !stream) return
+                const state = preferences.value("mute/" + app, "")
+                if (state !== "muted" && state !== "audible") return
+                const muted = state === "muted"
+                if (stream.muted !== muted) stream.muted = muted
+                return true
+            }
+            // Some clients publish their initial audio settings after the stream appears.
             interval: 250
-            onTriggered: restoreVolume()
+            onTriggered: {
+                restoreVolume()
+                restoreMute()
+            }
             onVolumeKeyChanged: {
-                stop()
                 if (restoreVolume()) restart()
             }
             function restore(sink) {
@@ -86,6 +103,7 @@ Item {
                 if (preferences.value(app, "") === sink.name) stream.deviceIndex = sink.index
             }
             onAppChanged: {
+                if (restoreMute()) restart()
                 for (let i = 0; i < sinks.count; ++i)
                     restore(sinks.objectAt(i)?.sink)
             }
