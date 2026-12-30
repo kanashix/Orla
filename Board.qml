@@ -13,6 +13,9 @@ OrlaSurface {
     color: tones.glass
     Behavior on color { ColorAnimation { duration:root.duration; easing.type:Easing.OutCubic } }
     property bool opened: false
+    readonly property int unread: notificationList.unread
+    readonly property string unreadText: unread === 1 ? Ki.KI18n.i18nd("orla", "1 unread notification")
+        : Ki.KI18n.i18nd("orla", "%1 unread notifications", unread)
     property alias sectionBar: railButtons
     Keys.onPressed: event => railButtons.handle(event)
     property string page: ""
@@ -159,6 +162,10 @@ OrlaSurface {
         }
         contentItem: IconSlot {
             kind: button.glyph; ink: button.fg
+            transform: Translate {
+                x: button.glyph === "notifications" && root.unread > 9 ? -4 : 0
+                y: -x
+            }
         }
     }
     OrlaSurface {
@@ -179,7 +186,18 @@ OrlaSurface {
                         ["grid",Ki.KI18n.i18nd("orla", "Desktops"),"desktops"],["cpu",Ki.KI18n.i18nd("orla", "System monitor"),"monitor"]]
                 Action {
                     required property var modelData
-                    glyph: modelData[0]; hint: modelData[1]; surface: "transparent"
+                    readonly property bool bell: modelData[2] === "notifications"
+                    glyph: modelData[0]; surface: "transparent"
+                    hint: modelData[1] + (bell && root.unread ? " · " + root.unreadText : "")
+                    Accessible.name: modelData[1]
+                    Accessible.description: bell && root.unread ? root.unreadText : ""
+                    UnreadBadge {
+                        objectName: parent.bell ? "bellBadge" : ""
+                        unread: parent.bell ? root.unread : 0
+                        tones: root.tones; fonts: root.fonts
+                        anchors.top: parent.top; anchors.right: parent.right
+                        z: 2
+                    }
                     required property int index
                     activeFocusOnTab: activeFocus || index === Math.max(0, railButtons.current)
                     selected:root.page===modelData[2]

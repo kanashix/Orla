@@ -46,6 +46,8 @@ Ajuste o som e o brilho de cada monitor ou alterne o modo escuro e a luz noturna
 
 Em **Notificações** (`Ctrl+4`), consulte os avisos do sistema e dos aplicativos, com os mais recentes no topo. A lista acompanha o histórico da sessão do Plasma e respeita os filtros do KDE. O Orla não salva uma cópia das mensagens. **Não perturbe** continua disponível acima da lista.
 
+O ícone do Orla na barra e o sino do painel mostram a mesma contagem de avisos não lidos do Plasma. Abrir o painel geral mantém o contador. Abrir a aba **Notificações** ou o histórico do Plasma marca os avisos como lidos. Acima de 99, os ícones mostram **99+** e a dica de ferramenta informa o total.
+
 Clique no **×** de um aviso ou pressione `Delete` com o aviso selecionado para removê-lo também do Plasma. **Limpar todas** pede confirmação e apaga apenas os avisos que estavam na lista quando você clicou. Os que chegarem durante a confirmação serão mantidos.
 
 | Breeze Claro | Breeze Escuro |

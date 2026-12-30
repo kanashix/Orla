@@ -39,6 +39,12 @@ msgstr "Alle aufgelisteten Benachrichtigungen aus Plasma löschen?"
 msgid "This cannot be undone."
 msgstr "Diese Aktion kann nicht rückgängig gemacht werden."
 
+msgid "1 unread notification"
+msgstr "1 ungelesene Benachrichtigung"
+
+msgid "%1 unread notifications"
+msgstr "%1 ungelesene Benachrichtigungen"
+
 msgid "No notifications"
 msgstr "Keine Benachrichtigungen"
 

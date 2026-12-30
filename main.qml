@@ -9,7 +9,7 @@ PlasmoidItem {
     Plasmoid.backgroundHints: Core.Types.NoBackground
     preferredRepresentation: fullRepresentation
     toolTipMainText: "Orla"
-    toolTipSubText: Ki.KI18n.i18nd("orla", "Desktop controls")
+    toolTipSubText: board.unread ? board.unreadText : Ki.KI18n.i18nd("orla", "Desktop controls")
     Plasmoid.onActivated: popup.activateByKey()
     function toggle() { popup.toggle() }
     fullRepresentation: MouseArea {
@@ -32,7 +32,7 @@ PlasmoidItem {
         activeFocusOnTab: true
         Accessible.name: Ki.KI18n.i18nd("orla", "Orla, control panel")
         Accessible.expandable: true
-        Accessible.description: Ki.KI18n.i18nd("orla", "Press Enter or Space to open. Use the arrow keys to switch widgets.")
+        Accessible.description: (board.unread ? board.unreadText + ". " : "") + Ki.KI18n.i18nd("orla", "Press Enter or Space to open. Use the arrow keys to switch widgets.")
         Accessible.expanded: popup.visible
         Accessible.role: Accessible.Button
         Accessible.onPressAction: popup.activateByKey()
@@ -56,9 +56,19 @@ PlasmoidItem {
         Glyph {
             id: logo
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: !counter.visible ? 0 : disc.width < 48 ? -4 : board.unread > 9 ? -8 : -4
+            anchors.verticalCenterOffset: !counter.visible ? 0 : disc.width < 48 ? 8 : 4
             kind: "orla"
             ink: popup.visible ? board.inverse : board.ink
             Accessible.ignored: true
+        }
+        UnreadBadge {
+            id: counter
+            objectName: "panelBadge"
+            height: disc.width < 48 ? 16 : 18
+            unread: board.unread
+            tones: board.tones; fonts: board.fonts
+            anchors.right: disc.right; anchors.top: disc.top
         }
     }
     OrlaPopup {

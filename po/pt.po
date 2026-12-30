@@ -39,6 +39,12 @@ msgstr "Apagar do Plasma todas as notificações da lista?"
 msgid "This cannot be undone."
 msgstr "Não é possível desfazer esta ação."
 
+msgid "1 unread notification"
+msgstr "1 notificação não lida"
+
+msgid "%1 unread notifications"
+msgstr "%1 notificações não lidas"
+
 msgid "No notifications"
 msgstr "Nenhuma notificação"
 

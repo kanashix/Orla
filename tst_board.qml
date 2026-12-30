@@ -7,12 +7,41 @@ Item {
     Board { id:panel; opened:true }
     ListModel {
         id: testFeed
+        property int unreadNotificationsCount: 0
+        property var lastRead
         function data(idx, role) { return get(idx.row).notificationId }
         function close(idx) { remove(idx.row) }
     }
     TestCase {
         name:"Desktop"
         when:windowShown
+        function test_unreadBadge() {
+            const history = findChild(panel, "notificationHistory")
+            const badge = findChild(panel, "bellBadge")
+            const original = history.feed
+            try {
+                history.feed = testFeed
+                testFeed.lastRead = 1
+                testFeed.unreadNotificationsCount = 105
+                compare(panel.unread, 105)
+                verify(panel.unreadText.includes("105"))
+                verify(badge.visible)
+                compare(badge.children[0].text, "99+")
+                panel.launch("audio")
+                wait(10)
+                compare(testFeed.lastRead, 1)
+                testFeed.unreadNotificationsCount = 1
+                compare(badge.children[0].text, "1")
+                panel.launch("notifications")
+                tryVerify(() => testFeed.lastRead === undefined)
+                testFeed.unreadNotificationsCount = 0
+                verify(!badge.visible)
+            } finally {
+                panel.launch("")
+                history.feed = original
+                testFeed.unreadNotificationsCount = 0
+            }
+        }
         function test_dismissNotifications() {
             const history = findChild(panel, "notificationHistory")
             const original = history.feed

@@ -13,6 +13,12 @@ ListView {
     required property int duration
     property var pending: null
     readonly property bool confirming: pending !== null
+    readonly property int unread: feed?.unreadNotificationsCount ?? 0
+    function acknowledge() {
+        if (visible && unread > 0) feed.lastRead = undefined
+    }
+    onVisibleChanged: if (visible) Qt.callLater(acknowledge)
+    onUnreadChanged: if (visible && unread > 0) Qt.callLater(acknowledge)
     signal emptied()
 
     function dismiss(row) {
