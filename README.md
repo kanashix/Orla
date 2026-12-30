@@ -2,7 +2,19 @@
 
 O Orla reúne cinco widgets para a barra e a área de trabalho do Plasma. Você escolhe quais usar e onde colocar cada um. A fonte e as cores acompanham o sistema.
 
-[Baixar o código em ZIP](https://github.com/kanashix/Orla/archive/refs/heads/main.zip) · [Instalar no Arch Linux ou CachyOS](#instalação) · [Compatibilidade](#compatibilidade)
+## Instalação rápida
+
+No Arch Linux ou CachyOS com KDE Plasma 6, cole esta linha no terminal para instalar ou atualizar os cinco widgets.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kanashix/Orla/main/install.sh | bash
+```
+
+O [instalador](install.sh) baixa e compila a versão atual na sua conta. Se faltarem dependências, o Pacman pede confirmação. Execute sem `sudo`.
+
+Encerre a sessão e entre novamente. Abra **Adicionar widgets**, procure **Orla** e arraste os widgets que quiser para a barra ou a área de trabalho. A atualização preserva o layout.
+
+[Baixar o código em ZIP](https://github.com/kanashix/Orla/archive/refs/heads/main.zip) · [Instalação manual](#instalação-manual) · [Compatibilidade](#compatibilidade)
 
 ## Galeria
 
@@ -50,7 +62,7 @@ Confira o uso de CPU, memória e disco. As outras abas mostram gráficos e proce
 
 As capturas usam os componentes do Orla sobre um fundo neutro. No desktop, o desfoque depende do efeito do KWin e da transparência da barra.
 
-## Instalação
+## Instalação manual
 
 No Arch Linux ou CachyOS com Plasma 6, instale as dependências de compilação e execução.
 
