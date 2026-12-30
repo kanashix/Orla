@@ -17,6 +17,11 @@ Item {
         sourceModel: streams
         filters: [{ role: "VirtualStream", value: false }]
     }
+    AudioMemory {
+        id: memory
+        streams: visibleStreams
+        outputs: root.outputs
+    }
 
     component VolumeRow: Item {
         id: row
@@ -138,6 +143,7 @@ Item {
             outputs: row.isMain ? null : root.outputs
             stream: row.isMain ? null : row.audioObject
             application: row.label
+            onConfirmed: name => memory.remember(row.audioObject, name)
             onReveal: row.reveal()
         }
         OrlaNotice {

@@ -13,6 +13,7 @@ TestCase {
         id: devices
         function label(sink) { return sink.name }
     }
+    SignalSpy { id: confirmed; target: a; signalName: "confirmed" }
     Music.StreamOutputs {
         id: a
         width: parent.width
@@ -32,6 +33,8 @@ TestCase {
         const headset = button(a, "Headset")
         headset.forceActiveFocus(Qt.TabFocusReason)
         keyClick(Qt.Key_Space)
+        compare(confirmed.count, 1)
+        compare(confirmed.signalArguments[0][0], "Headset")
         compare(first.deviceIndex, 92)
         compare(second.deviceIndex, 56)
         verify(headset.checked)
@@ -41,7 +44,10 @@ TestCase {
         devices.move(1, 0, 1)
         verify(button(a, "Headset").checked)
         first.deviceIndex = 56
+        compare(confirmed.count, 1)
         verify(button(a, "Soundbar").checked)
+        button(a, "Soundbar").click()
+        compare(confirmed.signalArguments[1][0], "Soundbar")
         devices.clear()
         tryVerify(() => !button(a, "Headset"))
     }

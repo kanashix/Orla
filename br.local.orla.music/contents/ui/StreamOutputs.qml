@@ -10,6 +10,7 @@ Flow {
     required property var stream
     required property string application
     signal reveal()
+    signal confirmed(string name)
     readonly property bool failed: failure.running
     spacing: Orla.gap
     Accessible.role: Accessible.Grouping
@@ -18,6 +19,7 @@ Flow {
     Timer {
         id: confirmation
         property real requested: -1
+        property string outputName
         interval: 2000
         onTriggered: if (routes.stream && routes.stream.deviceIndex !== requested) failure.restart()
     }
@@ -26,6 +28,7 @@ Flow {
         target: routes.stream
         function onDeviceIndexChanged() {
             if (routes.stream?.deviceIndex === confirmation.requested) {
+                if (confirmation.running) routes.confirmed(confirmation.outputName)
                 confirmation.stop()
                 failure.stop()
             }
@@ -70,8 +73,12 @@ Flow {
             }
             onClicked: {
                 failure.stop()
-                if (selected && !confirmation.running) return
+                if (selected && !confirmation.running) {
+                    routes.confirmed(sink.name)
+                    return
+                }
                 confirmation.requested = sink.index
+                confirmation.outputName = sink.name
                 confirmation.restart()
                 routes.stream.deviceIndex = sink.index
             }

@@ -54,6 +54,8 @@ Controle a reprodução, escolha o aplicativo de mídia e acompanhe a letra sinc
 
 Em **Apps** (`Ctrl+3`), escolha a saída abaixo do volume de cada aplicativo em reprodução. O botão destacado mostra a saída atual. A troca afeta apenas aquele fluxo de áudio e mantém a saída padrão do sistema. Se um aplicativo tiver vários fluxos, você pode direcioná-los separadamente.
 
+O Orla guarda a última saída escolhida para cada aplicativo em `~/.config/Orla/routes.ini`. Ao iniciar um novo fluxo ou entrar novamente no Plasma com o Player instalado, ele restaura essa saída mesmo com a aba fechada. Se o dispositivo estiver desconectado, o aplicativo continua na saída disponível até o dispositivo voltar. Para mudar a preferência, selecione outra saída em **Apps**.
+
 Para dar nomes locais às saídas, use a seção `[General]` de `~/.config/Orla/audio.ini`. Em cada linha, escreva o nome técnico da saída (segunda coluna de `pactl list short sinks`), um sinal de igual e o apelido. O Player lê esses nomes ao iniciar. Sem apelido, ele mostra a descrição do sistema.
 
 Abra **Saída de áudio** (ícone de alto-falante ou `Ctrl+5`) para trocar a saída padrão do sistema. O Player usa o serviço de áudio do Plasma, compatível com PulseAudio e PipeWire via PipeWire-Pulse. Aplicativos configurados para uma saída específica podem continuar nela.
