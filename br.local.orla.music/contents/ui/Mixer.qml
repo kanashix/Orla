@@ -70,7 +70,12 @@ Item {
             Accessible.description: !row.audioObject ? Ki.KI18n.i18nd("orla", "Unavailable") : row.audioObject.muted ? Ki.KI18n.i18nd("orla", "Muted") : Ki.KI18n.i18nd("orla", "Percentage")
             background: Item {}
             handle: null
-            onMoved: if (row.audioObject) row.audioObject.volume = Math.round(value * Volume.PulseAudio.NormalVolume / 100)
+            onMoved: {
+                if (!enabled || !row.audioObject) return
+                const level = Math.round(value * Volume.PulseAudio.NormalVolume / 100)
+                row.audioObject.volume = level
+                if (!row.isMain) memory.rememberVolume(row.audioObject, level)
+            }
         }
 
         Row {

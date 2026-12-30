@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtCore
+import org.kde.plasma.private.volume as Volume
 
 Item {
     id: memory
@@ -30,6 +31,21 @@ Item {
         preferences.sync()
     }
 
+    function validVolume(level) {
+        return Number.isInteger(level) && level >= 0 && level <= 1.5 * Volume.PulseAudio.NormalVolume
+    }
+
+    function rememberVolume(stream, level) {
+        const app = key(stream)
+        if (!app || !stream.volumeWritable || !validVolume(level)) return
+        preferences.setValue("volumes/" + app, level)
+        flush.restart()
+    }
+
+    // Keep disk writes off the slider's pointer-move path.
+    Timer { id: flush; interval: 250; onTriggered: preferences.sync() }
+    Component.onDestruction: if (flush.running) preferences.sync()
+
     // A stream can start before its saved device appears during login.
     Instantiator {
         id: sinks
@@ -46,10 +62,25 @@ Item {
     Instantiator {
         id: clients
         model: memory.streams
-        delegate: QtObject {
+        delegate: Timer {
             required property var model
             readonly property var stream: model.PulseObject
             readonly property string app: memory.key(stream)
+            readonly property string volumeKey: stream?.volumeWritable && app ? "volumes/" + app : ""
+            function restoreVolume() {
+                if (!volumeKey) return
+                const level = Number(preferences.value(volumeKey, -1))
+                if (!memory.validVolume(level)) return
+                if (stream.volume !== level) stream.volume = level
+                return true
+            }
+            // Some clients publish their initial volume after the stream appears.
+            interval: 250
+            onTriggered: restoreVolume()
+            onVolumeKeyChanged: {
+                stop()
+                if (restoreVolume()) restart()
+            }
             function restore(sink) {
                 if (!app || !sink?.name || !stream || stream.deviceIndex === sink.index) return
                 if (preferences.value(app, "") === sink.name) stream.deviceIndex = sink.index

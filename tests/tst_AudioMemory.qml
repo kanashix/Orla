@@ -18,8 +18,41 @@ TestCase {
         id: stream
         QtObject {
             property int deviceIndex: 12
+            property int volume: 65536
+            property bool volumeWritable: true
+            property bool muted: false
             property var properties: ({})
         }
+    }
+    function test_independentVolumes() {
+        const first = createTemporaryObject(stream, test, {properties: {"application.name": "A"}})
+        const second = createTemporaryObject(stream, test, {properties: {"application.name": "B"}})
+        const old = controller.createObject(test)
+        old.rememberVolume(first, 24248)
+        old.rememberVolume(second, 0)
+        old.destroy()
+        wait(0)
+        first.muted = true
+        second.volumeWritable = false
+        inputs.append({PulseObject: first})
+        const memory = createTemporaryObject(controller, test)
+        tryCompare(first, "volume", 24248)
+        verify(first.muted)
+        inputs.append({PulseObject: second})
+        compare(second.volume, 65536)
+        second.volumeWritable = true
+        tryCompare(second, "volume", 0)
+        verify(!second.muted)
+        second.volume = 10486
+        tryCompare(second, "volume", 0, 1000)
+        first.volume = 12345
+        devices.append({PulseObject: {name: "soundbar", index: 14}})
+        compare(first.volume, 12345)
+        const unknown = createTemporaryObject(stream, test, {properties: {"application.name": "C"}})
+        inputs.append({PulseObject: unknown})
+        compare(unknown.volume, 65536)
+        inputs.clear()
+        devices.clear()
     }
     function test_restartAndReconnect() {
         const old = controller.createObject(test)
