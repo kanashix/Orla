@@ -27,6 +27,9 @@ msgstr "Mouse"
 msgid "Keyboard"
 msgstr "Teclado"
 
+msgid "No notifications"
+msgstr "Nenhuma notificação"
+
 msgid "Notifications"
 msgstr "Notificações"
 

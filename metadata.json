@@ -15,7 +15,7 @@
     "Description[fr]": "Réglages du système, des écrans, du réseau et du son",
     "Description[de]": "Einstellungen für Computer, Bildschirme, Netzwerk und Ton",
     "Category": "System Information",
-    "Version": "4.1.1",
+    "Version": "4.1.2",
     "Icon": "local.orla.panel"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

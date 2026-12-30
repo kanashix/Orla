@@ -450,6 +450,7 @@ OrlaSurface {
                     }
                 }
                 contentHeight:body.height; clip:true; boundsBehavior:Flickable.StopAtBounds
+                interactive: body.view !== "notifications"
                 ScrollBar.vertical: OrlaScrollBar {
                     parent: scroll.parent
                     anchors.left: scroll.right
@@ -620,7 +621,7 @@ OrlaSurface {
                     Column {
                         visible:["dark","awake","night","notifications"].includes(body.view)
                         spacing:root.md
-                        Info { text:({dark:Ki.KI18n.i18nd("orla", "Changes the Plasma color scheme."),awake:Ki.KI18n.i18nd("orla", "Prevents automatic sleep while enabled."),night:Ki.KI18n.i18nd("orla", "Uses the night light schedule set in KDE."),notifications:Ki.KI18n.i18nd("orla", "Silences regular Plasma notifications.")})[body.view]||"" }
+                        Info { visible: body.view !== "notifications"; text:({dark:Ki.KI18n.i18nd("orla", "Changes the Plasma color scheme."),awake:Ki.KI18n.i18nd("orla", "Prevents automatic sleep while enabled."),night:Ki.KI18n.i18nd("orla", "Uses the night light schedule set in KDE.")})[body.view]||"" }
                         Option {
                             toggleMode: true
                             label:body.view==="notifications"?Ki.KI18n.i18nd("orla", "Do not disturb"):root.titles[body.view]||""
@@ -628,6 +629,14 @@ OrlaSurface {
                             enabled:body.view==="night"?!!s.nightAvailable:body.view!=="notifications" || p.quiet!==undefined
                             detail:!enabled?Ki.KI18n.i18nd("orla", "Unavailable"):selected?Ki.KI18n.i18nd("orla", "On"):Ki.KI18n.i18nd("orla", "Off")
                             onClicked:if(body.view==="notifications") prefs.apply("quiet",0,0); else controls.act(body.view,0)
+                        }
+                        NotificationHistory {
+                            visible: body.view === "notifications" && root.opened
+                            width: body.width
+                            height: scroll.height - root.listHeight - root.md
+                            tones: root.tones
+                            fonts: root.fonts
+                            duration: root.quick
                         }
                     }
                     Column {

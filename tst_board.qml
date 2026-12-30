@@ -8,6 +8,23 @@ Item {
     TestCase {
         name:"Desktop"
         when:windowShown
+        function test_notifications() {
+            const history = findChild(panel, "notificationHistory")
+            verify(history)
+            try {
+                panel.launch("notifications")
+                tryCompare(history, "visible", true)
+                const feed = history.model
+                verify(feed.showExpired && feed.showAddedDuringInhibition)
+                compare(history.plain("<html>Olá<br/>A &amp; B &#33;<img src='test'/></html>"), "Olá\nA & B !")
+                panel.launch("")
+                compare(history.model, null)
+                panel.launch("notifications")
+                compare(history.model, feed)
+            } finally {
+                panel.launch("")
+            }
+        }
         function test_theme() {
             verify(panel.face.length>0)
             verify(panel.color.a<1 && panel.color.a>0)
