@@ -27,6 +27,18 @@ msgstr "Souris"
 msgid "Keyboard"
 msgstr "Clavier"
 
+msgid "Dismiss notification"
+msgstr "Supprimer la notification"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Clear all listed notifications from Plasma?"
+msgstr "Effacer de Plasma toutes les notifications de la liste ?"
+
+msgid "This cannot be undone."
+msgstr "Cette action est irréversible."
+
 msgid "No notifications"
 msgstr "Aucune notification"
 

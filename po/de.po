@@ -27,6 +27,18 @@ msgstr "Maus"
 msgid "Keyboard"
 msgstr "Tastatur"
 
+msgid "Dismiss notification"
+msgstr "Benachrichtigung entfernen"
+
+msgid "Clear all"
+msgstr "Alle löschen"
+
+msgid "Clear all listed notifications from Plasma?"
+msgstr "Alle aufgelisteten Benachrichtigungen aus Plasma löschen?"
+
+msgid "This cannot be undone."
+msgstr "Diese Aktion kann nicht rückgängig gemacht werden."
+
 msgid "No notifications"
 msgstr "Keine Benachrichtigungen"
 

@@ -46,6 +46,8 @@ Ajuste o som e o brilho de cada monitor ou alterne o modo escuro e a luz noturna
 
 Em **Notificações** (`Ctrl+4`), consulte os avisos do sistema e dos aplicativos, com os mais recentes no topo. A lista acompanha o histórico da sessão do Plasma e respeita os filtros do KDE. O Orla não salva uma cópia das mensagens. **Não perturbe** continua disponível acima da lista.
 
+Clique no **×** de um aviso ou pressione `Delete` com o aviso selecionado para removê-lo também do Plasma. **Limpar todas** pede confirmação e apaga apenas os avisos que estavam na lista quando você clicou. Os que chegarem durante a confirmação serão mantidos.
+
 | Breeze Claro | Breeze Escuro |
 | :---: | :---: |
 | [![Painel com atalhos de rede, energia e microfone, volume e dois controles de brilho no tema claro](docs/capturas/painel-claro.png)](docs/capturas/painel-claro.png) | [![Painel com atalhos de rede, energia e microfone, volume e dois controles de brilho no tema escuro](docs/capturas/painel-escuro.png)](docs/capturas/painel-escuro.png) |

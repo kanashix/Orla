@@ -11,17 +11,42 @@ ListView {
     required property SurfacePalette tones
     required property Typography fonts
     required property int duration
+    property var pending: null
+    readonly property bool confirming: pending !== null
+    signal emptied()
+
+    function dismiss(row) {
+        if (!visible || row < 0 || row >= feed.count) return
+        feed.close(feed.index(row, 0))
+        if (!feed.count) emptied()
+        else forceActiveFocus(Qt.TabFocusReason)
+    }
+    function requestClear() {
+        if (!visible || !feed.count) return
+        // New arrivals during confirmation must survive the cleanup.
+        const ids = new Set()
+        for (let i = 0; i < feed.count; ++i)
+            ids.add(feed.data(feed.index(i, 0), NM.Notifications.IdRole))
+        pending = ids
+    }
+    function clearConfirmed() {
+        if (!confirming) return
+        for (let i = feed.count - 1; i >= 0; --i) {
+            const idx = feed.index(i, 0)
+            if (pending.has(feed.data(idx, NM.Notifications.IdRole))) feed.close(idx)
+        }
+        pending = null
+    }
     clip: true
     spacing: 8
     boundsBehavior: Flickable.StopAtBounds
-    activeFocusOnTab: count > 0
+    activeFocusOnTab: activeFocus || count > 0
     Accessible.role: Accessible.List
     Accessible.name: Ki.KI18n.i18nd("orla", "Notifications")
     ScrollBar.vertical: OrlaScrollBar { id: bar; ink: history.tones.ink; duration: history.duration }
     NM.Settings { id: settings }
     model: visible ? feed : null
-    NM.Notifications {
-        id: feed
+    property var feed: NM.Notifications {
         showNotifications: true
         showJobs: false
         showExpired: true
@@ -54,6 +79,7 @@ ListView {
     Keys.onPressed: event => {
         if (event.modifiers !== Qt.NoModifier) return
         switch (event.key) {
+        case Qt.Key_Delete: if (!event.isAutoRepeat) dismiss(currentIndex); break
         case Qt.Key_Home: currentIndex = 0; positionViewAtBeginning(); break
         case Qt.Key_End: currentIndex = count - 1; positionViewAtEnd(); break
         case Qt.Key_PageDown: contentY = Math.min(originY + Math.max(0, contentHeight - height), contentY + height - 16); break
@@ -66,9 +92,10 @@ ListView {
 
     delegate: OrlaSurface {
         id: entry
+        required property int index
         required property var model
         width: history.width - bar.gutter
-        height: content.implicitHeight + 16
+        height: Math.max(48, content.implicitHeight + 16)
         radius: 16
         tones: history.tones
         color: tones.tile
@@ -96,10 +123,41 @@ ListView {
             ink: entry.tones.ink
             Accessible.ignored: true
         }
+        AbstractButton {
+            id: removeButton
+            objectName: "dismissNotification"
+            anchors.right: parent.right; anchors.rightMargin: 4
+            y: 4; width: 40; height: 40
+            focusPolicy: Qt.StrongFocus
+            hoverEnabled: true
+            text: Ki.KI18n.i18nd("orla", "Dismiss notification")
+            Accessible.name: text + " · " + entry.app + " · " + (entry.title || entry.message)
+            OrlaTip { mainText: removeButton.text }
+            ButtonMotion { control: removeButton; duration: history.duration }
+            background: OrlaSurface {
+                tones: history.tones
+                radius: 16
+                keyboardFocus: removeButton.visualFocus
+                color: removeButton.hovered || removeButton.down ? tones.hover : "transparent"
+                Behavior on color { ColorAnimation { duration: history.duration } }
+            }
+            contentItem: Item {
+                Repeater {
+                    model: [45, -45]
+                    Rectangle {
+                        required property int modelData
+                        anchors.centerIn: parent; width: 16; height: 2; radius: 1
+                        rotation: modelData; color: entry.tones.ink
+                    }
+                }
+            }
+            onVisualFocusChanged: if (visualFocus) history.currentIndex = entry.index
+            onClicked: history.dismiss(entry.index)
+        }
         Column {
             id: content
             x: 48; anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 64
+            width: parent.width - 96
             spacing: 4
             Row {
                 width: parent.width; spacing: 8

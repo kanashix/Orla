@@ -27,6 +27,18 @@ msgstr "Mouse"
 msgid "Keyboard"
 msgstr "Teclado"
 
+msgid "Dismiss notification"
+msgstr "Apagar notificação"
+
+msgid "Clear all"
+msgstr "Limpar todas"
+
+msgid "Clear all listed notifications from Plasma?"
+msgstr "Apagar do Plasma todas as notificações da lista?"
+
+msgid "This cannot be undone."
+msgstr "Não é possível desfazer esta ação."
+
 msgid "No notifications"
 msgstr "Nenhuma notificação"
 

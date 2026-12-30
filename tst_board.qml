@@ -5,9 +5,46 @@ import org.kde.ki18n as Ki
 Item {
     width:744; height:372
     Board { id:panel; opened:true }
+    ListModel {
+        id: testFeed
+        function data(idx, role) { return get(idx.row).notificationId }
+        function close(idx) { remove(idx.row) }
+    }
     TestCase {
         name:"Desktop"
         when:windowShown
+        function test_dismissNotifications() {
+            const history = findChild(panel, "notificationHistory")
+            const original = history.feed
+            try {
+                history.feed = testFeed
+                testFeed.append({notificationId: 10, summary: "A"})
+                testFeed.append({notificationId: 20, summary: "B"})
+                panel.launch("notifications")
+                tryVerify(() => history.itemAtIndex(1) !== null)
+                findChild(history.itemAtIndex(1), "dismissNotification").click()
+                compare(testFeed.count, 1)
+                compare(testFeed.get(0).notificationId, 10)
+                const clear = findChild(panel, "clearNotifications")
+                clear.click()
+                findChild(panel, "cancelClear").click()
+                compare(testFeed.count, 1)
+                clear.click()
+                testFeed.insert(0, {notificationId: 30, summary: "C"})
+                findChild(panel, "confirmClear").click()
+                compare(testFeed.count, 1)
+                compare(testFeed.get(0).notificationId, 30)
+                history.forceActiveFocus()
+                history.currentIndex = 0
+                keyClick(Qt.Key_Delete)
+                compare(testFeed.count, 0)
+                verify(!clear.enabled)
+            } finally {
+                panel.launch("")
+                history.feed = original
+                testFeed.clear()
+            }
+        }
         function test_notifications() {
             const history = findChild(panel, "notificationHistory")
             verify(history)
@@ -15,6 +52,13 @@ Item {
                 panel.launch("notifications")
                 tryCompare(history, "visible", true)
                 const feed = history.model
+                const clear = findChild(panel, "clearNotifications")
+                verify(clear.visible)
+                compare(clear.enabled, history.count > 0)
+                if (!history.count) {
+                    history.requestClear()
+                    verify(!history.confirming)
+                }
                 verify(feed.showExpired && feed.showAddedDuringInhibition)
                 compare(history.plain("<html>Olá<br/>A &amp; B &#33;<img src='test'/></html>"), "Olá\nA & B !")
                 panel.launch("")

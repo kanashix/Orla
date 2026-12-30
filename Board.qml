@@ -83,6 +83,7 @@ OrlaSurface {
     }
     onDurationChanged: if (!duration && transition) settlePage()
     function launch(name) {
+        notificationList.pending = null
         timeout.stop()
         if (name) firstRead.restart(); else firstRead.stop()
         const previous=page
@@ -105,7 +106,11 @@ OrlaSurface {
         NumberAnimation { target:content; property:"opacity"; from:0.48; to:1; duration:root.duration; easing.type:Easing.OutCubic }
     }
     function back() {
-        if (mouseMenu.visible) mouseMenu.closeMenu()
+        if (notificationList.confirming) {
+            notificationList.pending = null
+            if (clearButton.enabled) clearButton.forceActiveFocus(Qt.TabFocusReason)
+            else backBtn.forceActiveFocus(Qt.TabFocusReason)
+        } else if (mouseMenu.visible) mouseMenu.closeMenu()
         else if (confirm) {
             confirm = ""
             backBtn.forceActiveFocus(Qt.TabFocusReason)
@@ -429,6 +434,16 @@ OrlaSurface {
         visible:!!root.page
         x:root.rail+2*root.md; y:root.md; width:632; height:340
         Action { id:backBtn; glyph:"back"; hint:Ki.KI18n.i18nd("orla", "Back"); onClicked:root.back() }
+        Decision {
+            id: clearButton
+            objectName: "clearNotifications"
+            visible: root.page === "notifications" && !notificationList.confirming && !notice.visible
+            enabled: notificationList.count > 0
+            anchors.right: parent.right; anchors.rightMargin: root.md
+            width: Math.max(144, contentItem.implicitWidth + root.xl); height: root.xxl
+            hint: Ki.KI18n.i18nd("orla", "Clear all")
+            onClicked: notificationList.requestClear()
+        }
         LabelText { Accessible.role: Accessible.Heading; Accessible.name: text; visible: !notice.visible; x:root.rail; height:48; verticalAlignment:Text.AlignVCenter; text:root.titles[root.page]||""; font: root.fonts.title }
         Item {
             y: root.rail; width: parent.width; height: 276
@@ -619,7 +634,7 @@ OrlaSurface {
                         Info { text:Ki.KI18n.i18nd("orla", "KWin blurs the background behind Orla.") }
                     }
                     Column {
-                        visible:["dark","awake","night","notifications"].includes(body.view)
+                        visible:["dark","awake","night","notifications"].includes(body.view) && !notificationList.confirming
                         spacing:root.md
                         Info { visible: body.view !== "notifications"; text:({dark:Ki.KI18n.i18nd("orla", "Changes the Plasma color scheme."),awake:Ki.KI18n.i18nd("orla", "Prevents automatic sleep while enabled."),night:Ki.KI18n.i18nd("orla", "Uses the night light schedule set in KDE.")})[body.view]||"" }
                         Option {
@@ -631,12 +646,45 @@ OrlaSurface {
                             onClicked:if(body.view==="notifications") prefs.apply("quiet",0,0); else controls.act(body.view,0)
                         }
                         NotificationHistory {
+                            id: notificationList
+                            onEmptied: backBtn.forceActiveFocus(Qt.TabFocusReason)
                             visible: body.view === "notifications" && root.opened
                             width: body.width
                             height: scroll.height - root.listHeight - root.md
                             tones: root.tones
                             fonts: root.fonts
                             duration: root.quick
+                        }
+                    }
+                    Column {
+                        visible: body.view === "notifications" && notificationList.confirming
+                        spacing: root.md
+                        OrlaNotice {
+                            width: body.width; tones: root.tones; fonts: root.fonts
+                            kind: OrlaNotice.Warning
+                            title: Ki.KI18n.i18nd("orla", "Clear all listed notifications from Plasma?")
+                            detail: Ki.KI18n.i18nd("orla", "This cannot be undone.")
+                        }
+                        Row {
+                            spacing: root.sm
+                            Decision {
+                                id: cancelClear
+                                objectName: "cancelClear"
+                                hint: Ki.KI18n.i18nd("orla", "Cancel")
+                                onVisibleChanged: if (visible) forceActiveFocus(Qt.TabFocusReason)
+                                KeyNavigation.tab: applyClear
+                                KeyNavigation.backtab: applyClear
+                                onClicked: root.back()
+                            }
+                            Decision {
+                                id: applyClear
+                                objectName: "confirmClear"
+                                selected: true; hint: clearButton.hint
+                                onClicked: {
+                                    notificationList.clearConfirmed()
+                                    backBtn.forceActiveFocus(Qt.TabFocusReason)
+                                }
+                            }
                         }
                     }
                     Column {
