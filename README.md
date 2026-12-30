@@ -52,6 +52,10 @@ Ajuste o som e o brilho de cada monitor ou alterne o modo escuro e a luz noturna
 
 Controle a reprodução, escolha o aplicativo de mídia e acompanhe a letra sincronizada quando disponível.
 
+Em **Apps** (`Ctrl+3`), escolha a saída abaixo do volume de cada aplicativo em reprodução. O botão destacado mostra a saída atual. A troca afeta apenas aquele fluxo de áudio e mantém a saída padrão do sistema. Se um aplicativo tiver vários fluxos, você pode direcioná-los separadamente.
+
+Para dar nomes locais às saídas, use a seção `[General]` de `~/.config/Orla/audio.ini`. Em cada linha, escreva o nome técnico da saída (segunda coluna de `pactl list short sinks`), um sinal de igual e o apelido. O Player lê esses nomes ao iniciar. Sem apelido, ele mostra a descrição do sistema.
+
 Abra **Saída de áudio** (ícone de alto-falante ou `Ctrl+5`) para trocar a saída padrão do sistema. O Player usa o serviço de áudio do Plasma, compatível com PulseAudio e PipeWire via PipeWire-Pulse. Aplicativos configurados para uma saída específica podem continuar nela.
 
 | Breeze Claro | Breeze Escuro |

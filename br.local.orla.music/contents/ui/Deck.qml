@@ -1,4 +1,5 @@
 import QtQuick
+import QtCore
 import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
@@ -16,6 +17,18 @@ Item {
     readonly property real position: Math.max(0,(p?.position ?? 0)/1000000)
     property int page: 0
     property alias lyrics: words
+    Settings {
+        id: aliases
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/Orla/audio.ini"
+    }
+    Volume.PulseObjectFilterModel {
+        id: devices
+        sourceModel: Volume.SinkModel {}
+        filterOutInactiveDevices: true
+        function label(sink) {
+            return sink?.name ? aliases.value(sink.name, "") || sink.description || sink.name : ""
+        }
+    }
     Timer { interval: 200; running: root.visible && root.Window.window?.visible === true && root.playing && !seek.pressed; repeat: true; onTriggered: root.p?.updatePosition() }
     Connections {
         target: root.Window.window
@@ -196,7 +209,7 @@ Item {
                 }
             }
             Words { id: words; seconds: root.position; trackKey: JSON.stringify([root.p?.identity || "",root.p?.track || "",root.p?.artist || "",root.p?.album || "",Math.round((root.p?.length || 0)/1000000)]) }
-            Mixer {}
+            Mixer { outputs: devices }
             Choices {
                 model: root.sources
                 onPicked: index => { root.sources.currentIndex=index; root.page=0 }
@@ -204,14 +217,13 @@ Item {
             Choices {
                 objectName: "audioOutputs"
                 outputs: true
-                model: Volume.PulseObjectFilterModel {
-                    sourceModel: Volume.SinkModel {}
-                    filterOutInactiveDevices: true
-                }
+                model: devices
+                outputLabel: devices.label
             }
             component Choices: ListView {
                 id: players
                 property bool outputs: false
+                property var outputLabel
                 signal picked(int index)
                 Timer {
                     id: confirmation
@@ -253,7 +265,7 @@ Item {
                     readonly property bool pending: !!sink && confirmation.running && confirmation.requested === sink.name && !chosen
                     Accessible.name: text
                     Accessible.description: stateLabel.text
-                    text: players.outputs ? (sink?.description || sink?.name || "")
+                    text: players.outputs ? players.outputLabel(sink)
                         : index===0 ? Ki.KI18n.i18nd("orla", "Automatic") : model.display || model.identity || Ki.KI18n.i18nd("orla", "Player ") + (index+1)
                     readonly property bool chosen: players.outputs ? !!sink && Volume.Server.defaultSink === sink : players.model.currentIndex === index
                     Accessible.role: Accessible.RadioButton

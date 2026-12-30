@@ -9,6 +9,7 @@ Item {
     id: root
     implicitWidth: 368
     implicitHeight: 284
+    required property var outputs
 
     Volume.SinkInputModel { id: streams }
     Volume.PulseObjectFilterModel {
@@ -27,13 +28,14 @@ Item {
         required property string label
         property var audioObject: null
         property bool isMain: false
-        implicitHeight: panel.implicitHeight
+        implicitHeight: panel.implicitHeight + (routes.visible ? routes.height + Orla.gap : 0)
+            + (error.visible ? error.height + Orla.gap : 0)
         readonly property real ratio: audioObject ? audioObject.volume / Volume.PulseAudio.NormalVolume : 0
 
         OrlaListRow {
             id: panel
             viewport: list
-            anchors.fill: parent
+            width: parent.width
             highlighted: (slider.enabled && (slider.hovered || slider.pressed)) || (muteButton.enabled && muteButton.hovered)
             keyboardFocus: slider.enabled && slider.visualFocus
             OrlaMeter {
@@ -51,7 +53,7 @@ Item {
             Accessible.onIncreaseAction: if (enabled && visible && value < to) { increase(); moved() }
             Accessible.onDecreaseAction: if (enabled && visible && value > from) { decrease(); moved() }
             OrlaTip { mainText: slider.Accessible.name; subText: Math.round(slider.value) + "%" }
-            anchors.fill: parent
+            anchors.fill: panel
             horizontalPadding: Orla.inset
             hoverEnabled: true
             from: 0
@@ -67,7 +69,7 @@ Item {
         }
 
         Row {
-            anchors.fill: parent
+            anchors.fill: panel
             anchors.bottomMargin: Orla.inset
             anchors.leftMargin: Orla.gap
             anchors.rightMargin: 16
@@ -126,26 +128,48 @@ Item {
                 font: Orla.fonts.label
             }
         }
+
+        StreamOutputs {
+            id: routes
+            anchors.top: panel.bottom
+            anchors.topMargin: Orla.gap
+            width: parent.width
+            visible: !row.isMain
+            outputs: row.isMain ? null : root.outputs
+            stream: row.isMain ? null : row.audioObject
+            application: row.label
+            onReveal: row.reveal()
+        }
+        OrlaNotice {
+            id: error
+            anchors.top: routes.bottom
+            anchors.topMargin: Orla.gap
+            width: parent.width
+            visible: routes.failed
+            fonts: Orla.fonts
+            kind: OrlaNotice.Error
+            title: Ki.KI18n.i18nd("orla", "Could not switch audio output")
+        }
     }
 
     ListView {
         id: list
         readonly property real rowWidth: width - scrollBar.gutter
         anchors.fill: parent
-        spacing: Orla.gap
+        spacing: Orla.inset
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: visibleStreams
         ScrollBar.vertical: OrlaScrollBar { id: scrollBar }
         header: Item {
             width: list.rowWidth
-            height: primary.height + Orla.gap
+            height: primary.height + Orla.inset
             VolumeRow {
                 id: primary
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                label: Ki.KI18n.i18nd("orla", "All")
+                label: root.outputs.label(Volume.Server.defaultSink) || Ki.KI18n.i18nd("orla", "Master volume")
                 isMain: true
                 audioObject: Volume.Server.defaultSink
             }
