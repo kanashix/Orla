@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import org.kde.ksysguard.sensors as Sensors
 
 Item {
@@ -26,15 +27,15 @@ Item {
     readonly property var temp: thermal.number>0 ? thermal.number : null
     function percent(n) { return n==null ? "—" : Math.round(n)+"%" }
     function usage(n,total) {
-        if(total===0) return "Desativada"
+        if(total===0) return Ki.KI18n.i18nd("orla", "Disabled")
         if(n==null || total==null) return "—"
         const unit=total>=1099511627776 ? 1099511627776 : 1073741824
         const size=total/unit
-        return (n*size/100).toFixed(1)+"/"+size.toFixed(1)+(unit===1073741824?" GiB":" TiB")
+        return (n*size/100).toLocaleString(Qt.locale(), "f", 1)+"/"+size.toLocaleString(Qt.locale(), "f", 1)+(unit===1073741824?" GiB":" TiB")
     }
     function rate(n) {
         if(n==null) return "—"
-        if(n>=1048576) return (n/1048576).toFixed(1)+" MiB/s"
+        if(n>=1048576) return (n/1048576).toLocaleString(Qt.locale(), "f", 1)+" MiB/s"
         return Math.round(n/1024)+" KiB/s"
     }
     readonly property var details: [usage(ram,memorySize.number),usage(swap,exchangeSize.number),usage(disk,storageSize.number),""]

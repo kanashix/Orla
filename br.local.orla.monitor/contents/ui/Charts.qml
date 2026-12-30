@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 
@@ -11,8 +12,8 @@ ColumnLayout {
         OrlaSurface {
             id: card
             Accessible.role: Accessible.StaticText
-            Accessible.name: ["Processador", "Memória RAM", "Temperatura da CPU"][index] + ", " +
-                             (level == null ? "sem leitura" : Math.round(level) + (index === 2 ? " graus Celsius" : " por cento"))
+            Accessible.name: [Ki.KI18n.i18nd("orla", "Processor"), Ki.KI18n.i18nd("orla", "Memory"), Ki.KI18n.i18nd("orla", "CPU temperature")][index] + ", " +
+                             (level == null ? Ki.KI18n.i18nd("orla", "no reading") : Math.round(level) + (index === 2 ? Ki.KI18n.i18nd("orla", " degrees Celsius") : Ki.KI18n.i18nd("orla", " percent")))
             required property int index
             required property string modelData
             readonly property var level: [charts.readings.cpu,charts.readings.ram,charts.readings.temp][index]

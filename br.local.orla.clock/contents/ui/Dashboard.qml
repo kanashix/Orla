@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import "style"
@@ -10,6 +11,7 @@ ColumnLayout {
     Keys.onPressed: event => tabs.handle(event)
     required property TimeTools tools
     required property date now
+    readonly property string clockFormat: Qt.locale().timeFormat(Locale.LongFormat).replace(/\s*\(?t+\)?/, "").trim()
     required property string dateText
     readonly property var cfg: tools.settings
     spacing: Orla.inset
@@ -30,13 +32,13 @@ ColumnLayout {
     }
     RowLayout {
         Accessible.role: Accessible.PageTabList
-        Accessible.name: "Relógio"
-        Accessible.description: "Ctrl+Tab para mudar de seção. Tab para acessar os controles."
+        Accessible.name: Ki.KI18n.i18nd("orla", "Clock")
+        Accessible.description: Ki.KI18n.i18nd("orla", "Ctrl+Tab to switch sections. Tab to reach controls.")
         spacing: Orla.gap
         OrlaSections {
             id: tabs
             current: root.tools.page
-            model: ["Relógio","Alarme","Cronômetro","Temporizador"]
+            model: [Ki.KI18n.i18nd("orla", "Clock"),Ki.KI18n.i18nd("orla", "Alarm"),Ki.KI18n.i18nd("orla", "Stopwatch"),Ki.KI18n.i18nd("orla", "Timer")]
             Pill {
                 activeFocusOnTab: activeFocus || index === tabs.current
                 required property int index
@@ -87,9 +89,9 @@ ColumnLayout {
         Item { Layout.fillHeight: true }
         OrlaNotice {
             Layout.fillWidth: true; fonts: Orla.fonts; kind: OrlaNotice.Warning
-            title: root.confirmation === "watch" ? "Zerar o cronômetro?" : "Cancelar o temporizador?"
-            detail: root.confirmation === "watch" ? "O tempo registrado e as voltas serão apagados."
-                                                  : "O tempo restante será descartado."
+            title: root.confirmation === "watch" ? Ki.KI18n.i18nd("orla", "Reset the stopwatch?") : Ki.KI18n.i18nd("orla", "Cancel the timer?")
+            detail: root.confirmation === "watch" ? Ki.KI18n.i18nd("orla", "The recorded time and laps will be deleted.")
+                                                  : Ki.KI18n.i18nd("orla", "The remaining time will be discarded.")
         }
         RowLayout {
             spacing: Orla.gap
@@ -98,14 +100,14 @@ ColumnLayout {
                 id: keep
                 KeyNavigation.tab: accept
                 KeyNavigation.backtab: accept
-                text: "Manter"
+                text: Ki.KI18n.i18nd("orla", "Keep")
                 onVisibleChanged: if (visible) forceActiveFocus(Qt.TabFocusReason)
                 onClicked: root.confirmation = ""
             }
             Pill {
                 Layout.preferredWidth: 1
                 id: accept
-                text: root.confirmation === "watch" ? "Zerar" : "Cancelar"
+                text: root.confirmation === "watch" ? Ki.KI18n.i18nd("orla", "Reset") : Ki.KI18n.i18nd("orla", "Cancel")
                 emphasis: true
                 onClicked: {
                     if (root.confirmation === "watch" && !root.tools.timing) root.tools.split()
@@ -133,7 +135,7 @@ ColumnLayout {
                     now: root.now
                 }
             }
-            Readout { text: Qt.formatTime(root.now, "HH:mm:ss"); Accessible.name: "Hora atual, " + text + ", " + root.dateText }
+            Readout { text: root.now.toLocaleTimeString(Qt.locale(), root.clockFormat); Accessible.name: Ki.KI18n.i18nd("orla", "Current time, ") + text + ", " + root.dateText }
             Caption { text: root.dateText }
         }
         ColumnLayout {
@@ -148,18 +150,18 @@ ColumnLayout {
             }
             Readout {
                 visible: root.tools.armed
-                Accessible.name: "Alarme às " + text + ", " + new Date(root.cfg.alarmAt).toLocaleDateString(Qt.locale("pt_BR"), "dddd, d MMMM")
-                text: Qt.formatTime(new Date(root.cfg.alarmAt), "HH:mm")
+                Accessible.name: Ki.KI18n.i18nd("orla", "Alarm at ") + text + ", " + new Date(root.cfg.alarmAt).toLocaleDateString(Qt.locale(), Locale.LongFormat)
+                text: new Date(root.cfg.alarmAt).toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
             }
             Caption {
                 visible: root.tools.armed
-                text: "Próximo alarme · " + new Date(root.cfg.alarmAt).toLocaleDateString(Qt.locale("pt_BR"),"ddd, d 'de' MMM")
+                text: Ki.KI18n.i18nd("orla", "Next alarm · ") + new Date(root.cfg.alarmAt).toLocaleDateString(Qt.locale(),Locale.LongFormat)
             }
             Item { Layout.fillHeight: true }
             RowLayout {
                 spacing: 8
                 Repeater {
-                    model: ["Uma vez","Todos os dias"]
+                    model: [Ki.KI18n.i18nd("orla", "Once"),Ki.KI18n.i18nd("orla", "Every day")]
                     Pill {
                         required property int index
                         required property string modelData
@@ -172,10 +174,10 @@ ColumnLayout {
                 }
             }
             Pill {
-                text: "Alarme"
+                text: Ki.KI18n.i18nd("orla", "Alarm")
                 toggleMode: true
                 emphasis: root.tools.armed
-                Accessible.description: root.tools.armed ? "Desativar alarme" : "Ativar alarme"
+                Accessible.description: root.tools.armed ? Ki.KI18n.i18nd("orla", "Disable alarm") : Ki.KI18n.i18nd("orla", "Enable alarm")
                 onClicked: root.tools.arm()
             }
         }
@@ -184,13 +186,13 @@ ColumnLayout {
             Item { Layout.fillHeight: true; visible: !root.tools.laps.length }
             Readout {
                 text: root.tools.duration(root.tools.elapsed,true)
-                Accessible.name: "Cronômetro " + (root.tools.timing ? "em andamento, " + root.tools.duration(root.tools.elapsed,false) : "parado, " + text)
+                Accessible.name: Ki.KI18n.i18nd("orla", "Stopwatch ") + (root.tools.timing ? Ki.KI18n.i18nd("orla", "running, ") + root.tools.duration(root.tools.elapsed,false) : Ki.KI18n.i18nd("orla", "stopped, ") + text)
             }
             OrlaNotice {
                 Layout.fillWidth: true; visible: !root.tools.laps.length
                 fonts: Orla.fonts; kind: OrlaNotice.Empty
-                title: "Nenhuma volta registrada"
-                detail: root.tools.timing ? "Use Volta para marcar o tempo." : ""
+                title: Ki.KI18n.i18nd("orla", "No laps recorded")
+                detail: root.tools.timing ? Ki.KI18n.i18nd("orla", "Press Lap to record a time.") : ""
             }
             Item { Layout.fillHeight: true; visible: !root.tools.laps.length }
             ListView {
@@ -198,7 +200,7 @@ ColumnLayout {
                 activeFocusOnTab: count > 0
                 keyNavigationEnabled: true
                 Accessible.role: Accessible.List
-                Accessible.name: "Voltas do cronômetro"
+                Accessible.name: Ki.KI18n.i18nd("orla", "Stopwatch laps")
                 Keys.onPressed: event => {
                     if (event.modifiers !== Qt.NoModifier) return
                     if (event.key === Qt.Key_Home) currentIndex = 0
@@ -217,7 +219,7 @@ ColumnLayout {
                 delegate: OrlaListRow {
                     id: lap
                     Accessible.role: Accessible.ListItem
-                    Accessible.name: "Volta " + (history.count - index) + ", " + root.tools.duration(modelData - (root.tools.laps[index + 1] || 0), true)
+                    Accessible.name: Ki.KI18n.i18nd("orla", "Lap ") + (history.count - index) + ", " + root.tools.duration(modelData - (root.tools.laps[index + 1] || 0), true)
                     viewport: history
                     keyboardFocus: history.activeFocus && ListView.isCurrentItem
                     required property int index
@@ -228,7 +230,7 @@ ColumnLayout {
                         anchors.leftMargin: Orla.inset; anchors.rightMargin: Orla.inset
                         spacing: Orla.gap
                         Caption {
-                            text: "Volta " + (history.count - lap.index)
+                            text: Ki.KI18n.i18nd("orla", "Lap ") + (history.count - lap.index)
                             font: Orla.fonts.label; color: lap.foreground
                             horizontalAlignment: Text.AlignLeft
                         }
@@ -242,12 +244,12 @@ ColumnLayout {
             RowLayout {
                 spacing: 8
                 Pill {
-                    text: root.tools.timing ? "Volta" : "Zerar"
+                    text: root.tools.timing ? Ki.KI18n.i18nd("orla", "Lap") : Ki.KI18n.i18nd("orla", "Reset")
                     enabled: root.tools.timing || root.tools.elapsed > 0
                     onClicked: if (root.tools.timing) root.tools.split(); else root.confirmation = "watch"
                 }
                 Pill {
-                    text: root.tools.timing ? "Pausar" : root.tools.elapsed > 0 ? "Continuar" : "Iniciar"
+                    text: root.tools.timing ? Ki.KI18n.i18nd("orla", "Pause") : root.tools.elapsed > 0 ? Ki.KI18n.i18nd("orla", "Resume") : Ki.KI18n.i18nd("orla", "Start")
                     emphasis: true
                     onClicked: root.tools.toggleWatch()
                 }
@@ -269,7 +271,7 @@ ColumnLayout {
             Readout {
                 visible: countdown.active
                 text: root.tools.duration(root.tools.remaining*1000,false)
-                Accessible.name: "Tempo restante, " + text + (root.tools.paused ? ", pausado" : ", em andamento")
+                Accessible.name: Ki.KI18n.i18nd("orla", "Time remaining, ") + text + (root.tools.paused ? Ki.KI18n.i18nd("orla", ", paused") : Ki.KI18n.i18nd("orla", ", running"))
             }
             OrlaMeter {
                 visible: countdown.active
@@ -279,7 +281,7 @@ ColumnLayout {
             }
             Caption {
                 visible: countdown.active
-                text: root.tools.paused ? "Pausado" : "Termina às " + Qt.formatTime(new Date(root.cfg.timerEnd),"HH:mm:ss")
+                text: root.tools.paused ? Ki.KI18n.i18nd("orla", "Paused") : Ki.KI18n.i18nd("orla", "Ends at ") + new Date(root.cfg.timerEnd).toLocaleTimeString(Qt.locale(), root.clockFormat)
             }
             Item { Layout.fillHeight: true }
             RowLayout {
@@ -300,12 +302,12 @@ ColumnLayout {
                 spacing: 8
                 Pill {
                     visible: countdown.active
-                    text: "Cancelar"
+                    text: Ki.KI18n.i18nd("orla", "Cancel")
                     onClicked: root.confirmation = "timer"
                 }
                 Pill {
                     enabled: root.cfg.timerSeconds > 0
-                    text: root.tools.counting ? "Pausar" : root.tools.paused ? "Continuar" : "Iniciar"
+                    text: root.tools.counting ? Ki.KI18n.i18nd("orla", "Pause") : root.tools.paused ? Ki.KI18n.i18nd("orla", "Resume") : Ki.KI18n.i18nd("orla", "Start")
                     emphasis: true
                     onClicked: root.tools.toggleTimer()
                 }

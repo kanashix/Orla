@@ -4,7 +4,13 @@ const vm = require("node:vm")
 const file = require.resolve("../br.local.orla.dates/contents/ui/Dates.js")
 const calendar = vm.createContext({})
 vm.runInContext(fs.readFileSync(file, "utf8"), calendar, {timeout:1000})
-const {date, week, shift, serial, events, shortDate, offset} = calendar
+const {date, week, shift, serial, events, offset} = calendar
+const pt = {dateFormat: () => "dd/MM/yyyy", standaloneMonthName: m => new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date(2026,m,1))}
+const shortDate = d => calendar.shortDate(d,pt)
+assert.equal(calendar.shortDate(date(2026,11,26),{dateFormat:()=>"M/d/yy",standaloneMonthName:()=>"Dec"}),"Dec 26")
+assert.equal(shortDateWithRegion("ja_JP"), "12月26日")
+function shortDateWithRegion(name) { return calendar.shortDate(date(2026,11,26),{...pt,name}) }
+assert.equal(offset(2026,11,0),2)
 assert.equal(shortDate(date(2026,11,26)), "26 dez")
 assert.equal(week(date(2026,11,31)), 53)
 assert.equal(week(date(2027,0,1)), 53)
@@ -15,5 +21,5 @@ assert.equal(shift(date(2026,0,31),1).getDate(), 28)
 assert.equal(serial(shift(date(2026,11,1),1)),serial(date(2027,0,1)))
 assert.deepEqual(Array.from(events(2026).filter(e=>!e.extra),e=>shortDate(e.when)),
   ["1 jan","3 abr","21 abr","1 mai","7 set","12 out","2 nov","15 nov","20 nov","25 dez"])
-assert.equal(shortDate(events(2027).find(e=>e.name==="Páscoa").when),"28 mar")
-console.log("10 calendar checks passed")
+assert.equal(shortDate(events(2027).find(e=>e.name==="Easter").when),"28 mar")
+console.log("13 calendar checks passed")

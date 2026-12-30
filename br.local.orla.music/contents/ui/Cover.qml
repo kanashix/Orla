@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import Qt5Compat.GraphicalEffects
 import "style"
 
@@ -26,7 +27,7 @@ Item {
             visible: art.status === Image.Loading
             ink: Orla.inverse; animate: Orla.duration > 0
             Accessible.role: Accessible.StaticText
-            Accessible.name: "Carregando capa"
+            Accessible.name: Ki.KI18n.i18nd("orla", "Loading cover art")
         }
         Image {
             id: art

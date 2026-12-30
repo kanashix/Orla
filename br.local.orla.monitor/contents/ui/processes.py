@@ -104,28 +104,28 @@ def collect():
 def terminate(pid_arg, start):
     if not (pid_arg.isascii() and pid_arg.isdecimal() and len(pid_arg) <= 10
             and start.isascii() and start.isdecimal() and len(start) <= 20):
-        return {"ok": False, "message": "Identificação do processo inválida."}
+        return {"ok": False, "message": "Invalid process identifier."}
     pid = int(pid_arg)
     if not 1 < pid <= 2147483647:
-        return {"ok": False, "message": "Identificação do processo inválida."}
+        return {"ok": False, "message": "Invalid process identifier."}
     if not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
-        return {"ok": False, "message": "O sistema não oferece encerramento seguro por PID."}
+        return {"ok": False, "message": "Safe termination by PID is not supported."}
     try:
         descriptor = os.pidfd_open(pid)
         try:
             process = read_process(pid)
             if process["start"] != start:
-                return {"ok": False, "message": "O processo já mudou. Atualize a lista."}
+                return {"ok": False, "message": "The process changed. Refresh the list."}
             if not can_end(process, process_ancestors()):
-                return {"ok": False, "message": "O processo pertence a outra conta ou está protegido."}
+                return {"ok": False, "message": "This process belongs to another account or is protected."}
             signal.pidfd_send_signal(descriptor, signal.SIGTERM)
         finally:
             os.close(descriptor)
     except (FileNotFoundError, ProcessLookupError):
-        return {"ok": False, "message": "O processo já saiu."}
+        return {"ok": False, "message": "The process already exited."}
     except (OSError, ValueError):
-        return {"ok": False, "message": "Não foi possível solicitar o encerramento."}
-    return {"ok": True, "message": "Encerramento solicitado."}
+        return {"ok": False, "message": "Unable to request termination."}
+    return {"ok": True, "message": "Termination requested."}
 
 
 if __name__ == "__main__":
@@ -133,9 +133,9 @@ if __name__ == "__main__":
         try:
             result = collect()
         except (OSError, ValueError):
-            result = {"rows": [], "message": "Não foi possível ler os processos."}
+            result = {"rows": [], "message": "Could not read processes."}
     elif len(sys.argv) == 3:
         result = terminate(sys.argv[1], sys.argv[2])
     else:
-        result = {"ok": False, "message": "Identificação do processo inválida."}
+        result = {"ok": False, "message": "Invalid process identifier."}
     print(json.dumps(result, ensure_ascii=True))

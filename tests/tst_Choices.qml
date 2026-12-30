@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.ki18n as Ki
 import "../br.local.orla.monitor/contents/ui" as Monitor
 
 TestCase {
@@ -25,9 +26,9 @@ TestCase {
             for (const child of item.children) visit(child)
         }
         visit(overview)
-        verify(labels.includes("Temperatura da CPU, 55 graus Celsius"))
-        verify(labels.includes("Memória RAM, 40 por cento"))
-        verify(labels.includes("Memória de troca, 0 por cento"))
+        verify(labels.includes(Ki.KI18n.i18nd("orla", "CPU temperature") + ", 55" + Ki.KI18n.i18nd("orla", " degrees Celsius")))
+        verify(labels.includes(Ki.KI18n.i18nd("orla", "Memory") + ", 40" + Ki.KI18n.i18nd("orla", " percent")))
+        verify(labels.includes(Ki.KI18n.i18nd("orla", "Swap memory") + ", 0" + Ki.KI18n.i18nd("orla", " percent")))
     }
     function test_accessibleToggle() {
         const badge = overview.childAt(48, 64).childAt(48, 64)

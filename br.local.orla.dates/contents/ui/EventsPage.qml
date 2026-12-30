@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -8,7 +9,7 @@ import "Dates.js" as Dates
 ListView {
     id: events
     Accessible.role: Accessible.List
-    Accessible.name: "Próximos feriados e datas comemorativas"
+    Accessible.name: Ki.KI18n.i18nd("orla", "Upcoming holidays and observances")
     required property var calendar
     clip: true; spacing: Orla.gap
     // Keep the bounded year of events in the accessibility tree while scrolling.
@@ -17,7 +18,7 @@ ListView {
     model: calendar.upcoming
     OrlaNotice {
         anchors.centerIn: parent; visible: events.count === 0
-        kind: OrlaNotice.Empty; width: events.width; fonts: Orla.fonts; title: "Nenhum evento próximo"
+        kind: OrlaNotice.Empty; width: events.width; fonts: Orla.fonts; title: Ki.KI18n.i18nd("orla", "No upcoming events")
     }
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: OrlaScrollBar { id: scrollBar }
@@ -29,14 +30,14 @@ ListView {
         ButtonMotion { control: row; duration: Orla.quick }
         required property var modelData
         readonly property int days: modelData.serial-Dates.serial(events.calendar.today)
-        readonly property string countdown: days===0?"Hoje":days===1?"Amanhã":"Em "+days+" dias"
-        readonly property string fullDate: Dates.cap(modelData.when.toLocaleDateString(events.calendar.locale,"ddd, d 'de' MMMM"))
+        readonly property string countdown: days===0?Ki.KI18n.i18nd("orla", "Today"):days===1?Ki.KI18n.i18nd("orla", "Tomorrow"):Ki.KI18n.i18nd("orla", "In %1 days", days)
+        readonly property string fullDate: Dates.cap(modelData.when.toLocaleDateString(events.calendar.locale,Locale.LongFormat))
         width: events.width - scrollBar.gutter
         height: eventRow.implicitHeight
         Accessible.selectable: true
         Accessible.selected: eventRow.chosen
-        Accessible.description: eventRow.chosen ? "Data selecionada" : ""
-        Accessible.name: modelData.name+" · "+fullDate+" · "+countdown+(modelData.extra?" · Data comemorativa":" · Feriado")
+        Accessible.description: eventRow.chosen ? Ki.KI18n.i18nd("orla", "Selected date") : ""
+        Accessible.name: modelData.name+" · "+fullDate+" · "+countdown+(modelData.extra?Ki.KI18n.i18nd("orla", " · Observance"):Ki.KI18n.i18nd("orla", " · Holiday"))
         onClicked: events.calendar.choose(modelData.when)
         background: OrlaListRow {
             id: eventRow
@@ -56,7 +57,7 @@ ListView {
                 ColumnLayout {
                     spacing: Orla.lineGap; Layout.fillWidth: true
                     Text { Layout.fillWidth: true; text: row.modelData.name; color:eventRow.foreground;font: Orla.fonts.label; fontSizeMode:Text.HorizontalFit;minimumPixelSize:11;elide:Text.ElideRight }
-                    Text { Layout.fillWidth: true; text: row.fullDate+(row.modelData.extra?" · Comemorativa":""); color:eventRow.secondary; font: Orla.fonts.caption; fontSizeMode:Text.HorizontalFit;minimumPixelSize:10;elide:Text.ElideRight }
+                    Text { Layout.fillWidth: true; text: row.fullDate+(row.modelData.extra?Ki.KI18n.i18nd("orla", " · Special date"):""); color:eventRow.secondary; font: Orla.fonts.caption; fontSizeMode:Text.HorizontalFit;minimumPixelSize:10;elide:Text.ElideRight }
                 }
                 Text { text: row.countdown; font: Orla.fonts.caption; color:row.days === 0 ? eventRow.foreground : eventRow.secondary }
             }

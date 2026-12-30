@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.ki18n as Ki
 
 Item {
     width:744; height:372
@@ -72,9 +73,9 @@ Item {
             const settings = findChild(panel,"systemSettings")
             const appearance = settings.nextItemInFocusChain(false)
             const lock = settings.nextItemInFocusChain(true)
-            compare(appearance.hint, "Aparência do Orla")
-            compare(lock.hint, "Bloquear sessão")
-            compare(lock.nextItemInFocusChain(true).hint, "Opções de energia")
+            compare(appearance.hint, Ki.KI18n.i18nd("orla", "Orla appearance"))
+            compare(lock.hint, Ki.KI18n.i18nd("orla", "Lock session"))
+            compare(lock.nextItemInFocusChain(true).hint, Ki.KI18n.i18nd("orla", "Power options"))
         }
         function test_mouseChoices() {
             const devices = Array.from({length: 6}, (_, i) => ({
@@ -88,7 +89,7 @@ Item {
                 wait(250)
                 mouseClick(selector)
                 tryCompare(menu, "visible", true)
-                compare(menu.Accessible.name, "Dispositivos apontadores")
+                compare(menu.Accessible.name, Ki.KI18n.i18nd("orla", "Pointing devices"))
                 verify(menu.currentItem.checked && menu.currentItem.Accessible.checked)
                 keyClick(Qt.Key_Down)
                 compare(menu.currentIndex, 1)

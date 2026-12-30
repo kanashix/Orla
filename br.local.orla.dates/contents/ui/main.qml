@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -19,8 +20,8 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     Plasmoid.onActivated: if(panel) popup.activateByKey()
     fullRepresentation: applet.panel ? trigger : card
-    toolTipMainText: Dates.cap(today.toLocaleDateString(Qt.locale("pt_BR"),"dddd, d 'de' MMMM 'de' yyyy"))
-    toolTipSubText: "Abrir calendário"
+    toolTipMainText: Dates.cap(today.toLocaleDateString(Qt.locale(),Locale.LongFormat))
+    toolTipSubText: Ki.KI18n.i18nd("orla", "Open calendar")
     Component { id: trigger; AbstractButton {
         id: key
         Keys.onPressed: event => popup.panelKey(event)
@@ -38,16 +39,19 @@ PlasmoidItem {
         Layout.preferredHeight: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? 64 : Orla.panelHeight
         Layout.maximumHeight: Layout.preferredHeight
         Layout.alignment: Qt.AlignCenter
-        Accessible.name: "Calendário, " + applet.toolTipMainText
+        Accessible.name: Ki.KI18n.i18nd("orla", "Calendar, ") + applet.toolTipMainText
         Accessible.expandable: true
-        Accessible.description: "Enter ou Espaço para abrir. Setas para mudar de widget."
+        Accessible.description: Ki.KI18n.i18nd("orla", "Press Enter or Space to open. Use the arrow keys to switch widgets.")
         Accessible.expanded: popup.visible
         onClicked: popup.toggle()
         background: OrlaSurface { radius: Orla.cornerRadius; color: Orla.panelAction(popup.visible, key.hovered || key.down); Behavior on color { ColorAnimation { duration: Orla.quick; easing.type: Easing.OutCubic } } keyboardFocus: key.visualFocus }
         contentItem: Text {
             id: dateLabel
-            text: Dates.shortDate(applet.today).replace(" ", Plasmoid.formFactor === PlasmaCore.Types.Vertical ? "\n" : " ")
+            text: Dates.shortDate(applet.today, Qt.locale(), Locale.ShortFormat)
+                .replace(/(月| )/, separator => Plasmoid.formFactor === PlasmaCore.Types.Vertical ? separator.trim() + "\n" : separator)
             font: Orla.fonts.panel
+            fontSizeMode: Text.Fit
+            minimumPixelSize: 10
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: Text.AlignHCenter
             color: popup.visible ? Orla.inverse : Orla.ink
@@ -56,7 +60,7 @@ PlasmoidItem {
     }
     OrlaPopup {
         id: popup
-        title: "Orla · Calendário"
+        title: Ki.KI18n.i18nd("orla", "Orla · Calendar")
         motionDuration: Orla.duration
         themeBase: Orla.base
         backgroundHints: Orla.bridge.item ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground

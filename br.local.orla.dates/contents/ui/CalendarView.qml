@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -11,11 +12,16 @@ ColumnLayout {
     Keys.onPressed: event => tabs.handle(event)
     required property date today
     property date selected: today
-    readonly property var locale: Qt.locale("pt_BR")
+    readonly property var locale: Qt.locale()
     readonly property int year: selected.getFullYear()
     readonly property int month: selected.getMonth()
-    readonly property var holidays: (month===0?Dates.events(year-1):[]).concat(Dates.events(year),month===11?Dates.events(year+1):[])
-    readonly property var upcoming: Dates.events(today.getFullYear()).concat(Dates.events(today.getFullYear()+1)).filter(e=>e.serial>=Dates.serial(today) && e.serial<Dates.serial(today)+366)
+    readonly property var holidays: (month===0?dashboard.events(year-1):[]).concat(dashboard.events(year),month===11?dashboard.events(year+1):[])
+    readonly property var upcoming: dashboard.events(today.getFullYear()).concat(dashboard.events(today.getFullYear()+1)).filter(e=>e.serial>=Dates.serial(today) && e.serial<Dates.serial(today)+366)
+    function events(y) {
+        const dates = Dates.events(y)
+        for (const event of dates) event.name = Ki.KI18n.i18nd("orla", event.name)
+        return dates
+    }
     function choose(d) {
         if (page === 0) pages.reveal((d.getFullYear()-year)*12 + d.getMonth()-month)
         selected = d
@@ -33,13 +39,13 @@ ColumnLayout {
     spacing: Orla.inset
     RowLayout {
         Accessible.role: Accessible.PageTabList
-        Accessible.name: "Calendário"
-        Accessible.description: "Ctrl+Tab para mudar de seção. Tab para acessar os controles."
+        Accessible.name: Ki.KI18n.i18nd("orla", "Calendar")
+        Accessible.description: Ki.KI18n.i18nd("orla", "Ctrl+Tab to switch sections. Tab to reach controls.")
         spacing: Orla.gap
         OrlaSections {
             id: tabs
             current: dashboard.page
-            model: ["Mês","Feriados","Ano"]
+            model: [Ki.KI18n.i18nd("orla", "Month"),Ki.KI18n.i18nd("orla", "Holidays"),Ki.KI18n.i18nd("orla", "Year")]
             Button {
                 activeFocusOnTab: activeFocus || selected
                 id: tab

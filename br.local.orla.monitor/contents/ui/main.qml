@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -15,8 +16,8 @@ PlasmoidItem {
     readonly property bool panelMode: horizontal || vertical
     Plasmoid.onActivated: if (panelMode) popup.activateByKey()
     Readings { id: sensors }
-    toolTipMainText: "CPU "+sensors.percent(sensors.cpu)+" · RAM "+sensors.percent(sensors.ram)+" · Disco "+sensors.percent(sensors.disk)
-    toolTipSubText: "Abrir monitor do sistema"
+    toolTipMainText: "CPU "+sensors.percent(sensors.cpu)+" · RAM "+sensors.percent(sensors.ram)+Ki.KI18n.i18nd("orla", " · Disk ")+sensors.percent(sensors.disk)
+    toolTipSubText: Ki.KI18n.i18nd("orla", "Open system monitor")
     fullRepresentation: applet.panelMode ? trigger : card
     Component {
         id: trigger
@@ -39,9 +40,9 @@ PlasmoidItem {
             Layout.preferredHeight: applet.vertical ? length : Orla.panelHeight
             Layout.maximumHeight: Layout.preferredHeight
             Layout.alignment: Qt.AlignCenter
-            Accessible.name: "Monitor do sistema, " + applet.toolTipMainText
+            Accessible.name: Ki.KI18n.i18nd("orla", "System monitor, ") + applet.toolTipMainText
             Accessible.expandable: true
-            Accessible.description: "Enter ou Espaço para abrir. Setas para mudar de widget."
+            Accessible.description: Ki.KI18n.i18nd("orla", "Press Enter or Space to open. Use the arrow keys to switch widgets.")
             Accessible.expanded: popup.visible
             onClicked: popup.toggle()
             background: OrlaSurface {
@@ -71,7 +72,7 @@ PlasmoidItem {
     }
     OrlaPopup {
         id: popup
-        title: "Orla · Monitor do sistema"
+        title: Ki.KI18n.i18nd("orla", "Orla · System monitor")
         motionDuration: Orla.duration
         themeBase: Orla.base
         backgroundHints: Orla.bridge.item ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground

@@ -1,9 +1,10 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import QtQuick.Templates as T
 
 T.ScrollBar {
     id: bar
-    Accessible.name: "Rolagem vertical"
+    Accessible.name: Ki.KI18n.i18nd("orla", "Vertical scrolling")
     required property color ink
     required property int duration
     readonly property int gutter: size < 1 && policy !== T.ScrollBar.AlwaysOff ? implicitWidth : 0

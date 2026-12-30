@@ -1,4 +1,5 @@
 #pragma once
+#include <KLocalizedString>
 #include <QtDBus>
 #include <QSettings>
 #include <QApplicationStatic>
@@ -52,7 +53,7 @@ class Preferences : public QObject {
             if (write) { pending=false; put("pending",false); }
             if (version!=generation && !write) return;
             if (watcher->isError()) {
-                emit error("O KDE não respondeu a esta opção.");
+                emit error(i18nd("orla", "KDE did not respond to this option."));
                 return;
             }
             auto arg=watcher->reply().arguments().value(0);
@@ -81,7 +82,7 @@ class Preferences : public QObject {
              keyboard?"org.kde.KeyboardLayouts":props,keyboard?"getLayoutsList":"Get",
              keyboard?QVariantList{}:QVariantList{manager,"desktops"},[this,keyboard](QVariant reply){
             auto array=reply.value<QDBusArgument>();
-            if (array.currentSignature()!=(keyboard?"a(sss)":"a(uss)")) { emit error("Lista indisponível."); return; }
+            if (array.currentSignature()!=(keyboard?"a(sss)":"a(uss)")) { emit error(i18nd("orla", "List unavailable.")); return; }
             const auto &reader=array;
             reader.beginArray();
             QVariantList rows;
@@ -122,7 +123,7 @@ public:
     }
     Q_INVOKABLE void apply(QString key,int index=0,int value=0) {
         auto refresh=[this](QVariant result){
-            if(result.metaType().id()==QMetaType::Bool && !result.toBool()) emit error("O KDE recusou a alteração.");
+            if(result.metaType().id()==QMetaType::Bool && !result.toBool()) emit error(i18nd("orla", "KDE rejected the change."));
             QTimer::singleShot(160,this,[this]{load(page);});
         };
         if(key=="opacity") {

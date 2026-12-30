@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import QtQuick.Layouts
 import QtQuick.Controls.Basic as Controls
 import "style"
@@ -16,7 +17,7 @@ RowLayout {
         ColumnLayout {
             id: part
             required property int index
-            readonly property string title: ["Horas","Minutos","Segundos"][index]
+            readonly property string title: [Ki.KI18n.i18nd("orla", "Hours"),Ki.KI18n.i18nd("orla", "Minutes"),Ki.KI18n.i18nd("orla", "Seconds")][index]
             readonly property int unit: [3600,60,1][index] / (picker.alarm ? 60 : 1)
             readonly property int limit: index === 0 ? 24 : 60
             readonly property int number: Math.floor(picker.value/unit)%limit
@@ -30,8 +31,8 @@ RowLayout {
                 setNumber((number + step + limit) % limit)
             }
             Pill {
-                text: "Aumentar " + part.title.toLowerCase()
-                Accessible.description: (picker.alarm ? "Alarme" : "Temporizador") + ", valor atual " + part.number
+                text: Ki.KI18n.i18nd("orla", "Increase ") + part.title.toLowerCase()
+                Accessible.description: (picker.alarm ? Ki.KI18n.i18nd("orla", "Alarm") : Ki.KI18n.i18nd("orla", "Timer")) + Ki.KI18n.i18nd("orla", ", current value ") + part.number
                 showText: false
                 symbol: "plus"
                 autoRepeat: true
@@ -44,7 +45,7 @@ RowLayout {
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: Math.max(56, Math.ceil(digitMetrics.height) + 2 * Orla.lineGap)
                 Accessible.name: part.title
-                Accessible.description: (picker.alarm ? "Alarme" : "Temporizador") + ", de 0 a " + (part.limit - 1) + ". Use as setas para ajustar."
+                Accessible.description: (picker.alarm ? Ki.KI18n.i18nd("orla", "Alarm") : Ki.KI18n.i18nd("orla", "Timer")) + Ki.KI18n.i18nd("orla", ", from 0 to ") + (part.limit - 1) + Ki.KI18n.i18nd("orla", ". Use the arrow keys to adjust.")
                 horizontalAlignment: TextInput.AlignHCenter
                 verticalAlignment: TextInput.AlignVCenter
                 padding: Orla.lineGap
@@ -83,8 +84,8 @@ RowLayout {
                 color: Orla.secondary
             }
             Pill {
-                text: "Diminuir " + part.title.toLowerCase()
-                Accessible.description: (picker.alarm ? "Alarme" : "Temporizador") + ", valor atual " + part.number
+                text: Ki.KI18n.i18nd("orla", "Decrease ") + part.title.toLowerCase()
+                Accessible.description: (picker.alarm ? Ki.KI18n.i18nd("orla", "Alarm") : Ki.KI18n.i18nd("orla", "Timer")) + Ki.KI18n.i18nd("orla", ", current value ") + part.number
                 showText: false
                 symbol: "minus"
                 autoRepeat: true

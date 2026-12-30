@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.ki18n as Ki
 import "../br.local.orla.dates/contents/ui" as Dates
 import "../br.local.orla.music/contents/ui" as Music
 
@@ -76,7 +77,7 @@ TestCase {
         const months = view.sectionBar.itemAt(0)
         const holidays = view.sectionBar.itemAt(1)
         compare(holidays.Accessible.role, Accessible.PageTab)
-        compare(holidays.Accessible.name, "Feriados")
+        compare(holidays.Accessible.name, Ki.KI18n.i18nd("orla", "Holidays"))
         verify(months.Accessible.selected && !holidays.Accessible.selected)
         holidays.Accessible.pressAction()
         compare(view.page, 1)

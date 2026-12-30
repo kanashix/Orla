@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.ki18n as Ki
 import "../br.local.orla.monitor/contents/ui" as Monitor
 
 TestCase {
@@ -28,7 +29,7 @@ TestCase {
         tryVerify(() => meters(processes).length === 4)
         const rows = meters(processes).map(meter => meter.parent)
         verify(rows.every(row => row.Accessible.role === Accessible.ListItem))
-        verify(rows.some(row => row.Accessible.name === "Process 2, PID 3, 10 MiB, CPU 50 por cento"))
+        verify(rows.some(row => row.Accessible.name === "Process 2, PID 3, 10 MiB, CPU 50" + Ki.KI18n.i18nd("orla", " percent")))
     }
 
     function test_cpuFill() {

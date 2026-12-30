@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from orla_percent import Atspi, AXObject, AXUtilitiesApplication, OrlaPercent, messages
+from orla_percent import _, Atspi, AXObject, AXUtilitiesApplication, OrlaPercent, messages
 from orca.extension import SpeechOutput
 
 
@@ -11,7 +11,7 @@ class SpeechTest(unittest.TestCase):
         self.slider = object()
         self.path = "QApplication.OrlaPopup.OrlaPercent"
         self.app = "plasmashell"
-        self.description = "Em porcentagem"
+        self.description = _("Percentage")
         self.enterContext(patch.object(AXObject, "get_role", return_value=Atspi.Role.SLIDER))
         self.enterContext(patch.object(AXObject, "get_accessible_id", lambda obj: self.path))
         self.enterContext(patch.object(AXObject, "get_description", lambda obj: self.description))
@@ -26,7 +26,7 @@ class SpeechTest(unittest.TestCase):
             for value in range(low, high + 1):
                 relative = int((value-low)/(high-low)*100)
                 text = f"DP-2 deslizador horizontal {value} {messages.percentage(relative)}"
-                expected = f"{value} por cento"
+                expected = str(value) + _(" percent")
                 self.assertEqual(self.speak(text).text, "DP-2 deslizador horizontal " + expected)
                 self.assertTrue(self.speak(self.description).consume)
                 self.assertEqual(self.speak(str(value)).text, expected)
@@ -35,10 +35,10 @@ class SpeechTest(unittest.TestCase):
         self.path = "QApplication.OrlaPopup.VolumeRow_QML_295.OrlaPercent"
         for raw, expected in [("56.499", 56), ("56.5", 57), ("56,500244140625", 57),
                               ("136.700439453125", 137), ("150", 150)]:
-            self.assertEqual(self.speak(raw).text, f"{expected} por cento")
-        self.description = "Mudo"
-        self.assertEqual(self.speak("Rádio 57 " + messages.percentage(56)).text, "Rádio Mudo")
-        self.assertEqual(self.speak("57").text, "Mudo, 57 por cento")
+            self.assertEqual(self.speak(raw).text, str(expected) + _(" percent"))
+        self.description = _("Muted")
+        self.assertEqual(self.speak("Rádio 57 " + messages.percentage(56)).text, "Rádio " + _("Muted"))
+        self.assertEqual(self.speak("57").text, _("Muted") + ", 57" + _(" percent"))
 
     def test_position(self):
         self.path = "QApplication.OrlaPopup.OrlaPlayback"

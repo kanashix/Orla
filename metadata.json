@@ -2,10 +2,20 @@
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
     "Id": "local.orla.panel",
-    "Name": "Orla — Controles do desktop",
-    "Description": "Ajustes do computador, monitores, rede e áudio",
+    "Name": "Orla · Desktop controls",
+    "Name[pt]": "Orla — Controles do desktop",
+    "Name[pt_BR]": "Orla — Controles do desktop",
+    "Name[es]": "Orla · Controles del escritorio",
+    "Name[fr]": "Orla · Commandes du bureau",
+    "Name[de]": "Orla · Arbeitsflächensteuerung",
+    "Description": "Computer, display, network and audio settings",
+    "Description[pt]": "Ajustes do computador, monitores, rede e áudio",
+    "Description[pt_BR]": "Ajustes do computador, monitores, rede e áudio",
+    "Description[es]": "Ajustes del equipo, pantallas, red y audio",
+    "Description[fr]": "Réglages du système, des écrans, du réseau et du son",
+    "Description[de]": "Einstellungen für Computer, Bildschirme, Netzwerk und Ton",
     "Category": "System Information",
-    "Version": "4.1.0",
+    "Version": "4.1.1",
     "Icon": "local.orla.panel"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

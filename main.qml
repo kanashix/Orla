@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as Core
@@ -8,7 +9,7 @@ PlasmoidItem {
     Plasmoid.backgroundHints: Core.Types.NoBackground
     preferredRepresentation: fullRepresentation
     toolTipMainText: "Orla"
-    toolTipSubText: "Controles do desktop"
+    toolTipSubText: Ki.KI18n.i18nd("orla", "Desktop controls")
     Plasmoid.onActivated: popup.activateByKey()
     function toggle() { popup.toggle() }
     fullRepresentation: MouseArea {
@@ -29,9 +30,9 @@ PlasmoidItem {
         Layout.alignment: Qt.AlignCenter
         hoverEnabled: true
         activeFocusOnTab: true
-        Accessible.name: "Orla, painel de controle"
+        Accessible.name: Ki.KI18n.i18nd("orla", "Orla, control panel")
         Accessible.expandable: true
-        Accessible.description: "Enter ou Espaço para abrir. Setas para mudar de widget."
+        Accessible.description: Ki.KI18n.i18nd("orla", "Press Enter or Space to open. Use the arrow keys to switch widgets.")
         Accessible.expanded: popup.visible
         Accessible.role: Accessible.Button
         Accessible.onPressAction: popup.activateByKey()
@@ -62,7 +63,7 @@ PlasmoidItem {
     }
     OrlaPopup {
         id: popup
-        title: "Orla · Painel de controle"
+        title: Ki.KI18n.i18nd("orla", "Orla · Control panel")
         visualParent: root.fullRepresentationItem
         location: Plasmoid.location
         backgroundHints: Core.Dialog.NoBackground

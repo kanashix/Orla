@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.ki18n as Ki
 import "../br.local.orla.clock/contents/ui"
 
 TestCase {
@@ -42,13 +43,13 @@ TestCase {
             cfg.watchSaved = 52000
             tools.laps = [30000]
             cfg.timerLeft = 260000
-            const label = watch ? "Zerar" : "Cancelar"
+            const label = watch ? Ki.KI18n.i18nd("orla", "Reset") : Ki.KI18n.i18nd("orla", "Cancel")
             wait(250)
-            for (const action of ["Esc", "Manter", label]) {
+            for (const action of ["Esc", Ki.KI18n.i18nd("orla", "Keep"), label]) {
                 wait(60)
                 mouseClick(button(board, label))
                 tryCompare(board, "confirmation", watch ? "watch" : "timer")
-                tryVerify(() => button(board, "Manter").activeFocus)
+                tryVerify(() => button(board, Ki.KI18n.i18nd("orla", "Keep")).activeFocus)
                 wait(60)
                 if (action === "Esc") keyClick(Qt.Key_Escape)
                 else mouseClick(button(board, action))
@@ -63,10 +64,10 @@ TestCase {
     }
 
     function test_readoutHierarchy() {
-        const hours = picker.children.find(part => part.title === "Horas")
+        const hours = picker.children.find(part => part.title === Ki.KI18n.i18nd("orla", "Hours"))
         verify(!!hours)
         const digits = hours.children.find(item => item.text === "01")
-        const caption = hours.children.find(item => item.text === "Horas")
+        const caption = hours.children.find(item => item.text === Ki.KI18n.i18nd("orla", "Hours"))
         verify(!!digits && !!caption)
         compare(digits.font.family, caption.font.family)
         verify(digits.font.pixelSize > caption.font.pixelSize)

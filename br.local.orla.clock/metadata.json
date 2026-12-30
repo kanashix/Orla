@@ -2,11 +2,21 @@
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
         "Id": "br.local.orla.clock",
-        "Name": "Orla · Relógio",
-        "Description": "Relógio, alarme, cronômetro e temporizador",
+        "Name": "Orla · Clock",
+        "Name[pt]": "Orla · Relógio",
+        "Name[pt_BR]": "Orla · Relógio",
+        "Name[es]": "Orla · Reloj",
+        "Name[fr]": "Orla · Horloge",
+        "Name[de]": "Orla · Uhr",
+        "Description": "Clock, alarm, stopwatch and timer",
+        "Description[pt]": "Relógio, alarme, cronômetro e temporizador",
+        "Description[pt_BR]": "Relógio, alarme, cronômetro e temporizador",
+        "Description[es]": "Reloj, alarma, cronómetro y temporizador",
+        "Description[fr]": "Horloge, alarme, chronomètre et minuteur",
+        "Description[de]": "Uhr, Wecker, Stoppuhr und Timer",
         "Icon": "clock",
         "Category": "Date and Time",
-        "Version": "1.1.29"
+        "Version": "1.1.30"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

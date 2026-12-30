@@ -33,7 +33,7 @@ Item {
     function tick(stamp) {
         now = stamp
         if (armed && settings.alarmAt <= stamp) {
-            const time = Qt.formatTime(new Date(settings.alarmAt), "HH:mm")
+            const time = new Date(settings.alarmAt).toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
             settings.alarmAt = settings.daily ? nextAlarm(stamp) : 0
             alarmDue(time)
         }

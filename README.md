@@ -56,7 +56,7 @@ No Arch Linux ou CachyOS com Plasma 6, instale as dependências de compilação 
 
 ```sh
 sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-5compat \
-  kwindowsystem kcoreaddons kirigami plasma-workspace plasma5support plasma-pa libksysguard \
+  kwindowsystem kcoreaddons ki18n gettext kirigami plasma-workspace plasma5support plasma-pa libksysguard \
   knotifications python python-dbus
 ```
 
@@ -78,6 +78,14 @@ cmake --install build --prefix "$HOME/.local"
 Encerre a sessão e entre novamente. No modo de edição do Plasma, abra **Adicionar widgets**, pesquise **Orla** e arraste cada widget para a barra ou a área de trabalho.
 
 O instalador copia os cinco pacotes para `~/.local/share/plasma/plasmoids` e o ícone para `~/.local/share/icons`. Para atualizar uma cópia clonada, rode `git pull --ff-only` e repita a compilação e a instalação. A atualização substitui os arquivos de mesmo nome e preserva a disposição dos widgets.
+
+## Idioma e região
+
+Os cinco widgets usam a lista de idiomas do Plasma. Há traduções em português, espanhol, francês e alemão. O inglês é o idioma de origem e a alternativa quando nenhum catálogo corresponde às suas preferências. As traduções ficam no computador.
+
+Para mudar o idioma, abra **Configurações do Sistema → Região e idioma**. Depois de aplicar a mudança, encerre a sessão e entre novamente para que o Plasma recarregue os widgets. As datas, o primeiro dia da semana e os horários seguem os formatos regionais. A lista de feriados continua sendo a do Brasil.
+
+Os catálogos em [po](po) são compilados pelo Gettext durante a construção. Instale pelo CMake para incluir as traduções em `~/.local/share/locale`.
 
 ## Compatibilidade
 
@@ -113,7 +121,8 @@ Após compilar, rode os comandos abaixo na raiz do projeto. O teste `board` usa 
 
 ```sh
 ctest --test-dir build --output-on-failure
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests
+XDG_DATA_HOME="$PWD/build/test/share" \
+  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests
 python3 -B -m unittest discover -s tests
 python3 -B -m unittest test_orla_percent
 node tests/calendar.cjs

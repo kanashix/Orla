@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.ki18n as Ki
 import "../br.local.orla.clock/contents/ui" as Clock
 import "../br.local.orla.music/contents/ui" as Music
 
@@ -91,7 +92,7 @@ TestCase {
         verify(words.loading)
         words.trackKey = JSON.stringify(["Player", ""])
         verify(!words.loading)
-        compare(words.status, "Inicie uma música para acompanhar a letra.")
+        compare(words.status, Ki.KI18n.i18nd("orla", "Play a song to see its lyrics."))
         wait(500)
         compare(words.request, "")
         verify(!words.failed)

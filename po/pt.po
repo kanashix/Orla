@@ -1,0 +1,872 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Orla\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "Notifications"
+msgstr "Notificações"
+
+msgid "Desktops"
+msgstr "Áreas de trabalho"
+
+msgid "System monitor"
+msgstr "Monitor do sistema"
+
+msgid "Displays"
+msgstr "Monitores"
+
+msgid "Dark mode"
+msgstr "Modo escuro"
+
+msgid "Night light"
+msgstr "Luz noturna"
+
+msgid "Keep awake"
+msgstr "Não dormir"
+
+msgid "Microphone"
+msgstr "Microfone"
+
+msgid "Orla appearance"
+msgstr "Aparência do Orla"
+
+msgid "Power"
+msgstr "Energia"
+
+msgid "Lock session"
+msgstr "Bloquear sessão"
+
+msgid "User"
+msgstr "Usuário"
+
+msgid "Mobile network"
+msgstr "Rede móvel"
+
+msgid "Network"
+msgstr "Rede"
+
+msgid "Control panel"
+msgstr "Painel de controle"
+
+msgid "Ctrl+Tab to switch sections. Tab to reach controls."
+msgstr "Ctrl+Tab para mudar de seção. Tab para acessar os controles."
+
+msgid "Loading profile picture"
+msgstr "Carregando foto"
+
+msgid "User "
+msgstr "Usuário "
+
+msgid "System Settings"
+msgstr "Configurações do Sistema"
+
+msgid "Power options"
+msgstr "Opções de energia"
+
+msgid "Connected"
+msgstr "Conectada"
+
+msgid "Disconnected"
+msgstr "Sem conexão"
+
+msgid "Display"
+msgstr "Monitor"
+
+msgid "On"
+msgstr "Ativado"
+
+msgid "Off"
+msgstr "Desativado"
+
+msgid "Enabled"
+msgstr "Ativada"
+
+msgid "Disabled"
+msgstr "Desativada"
+
+msgid "Unavailable"
+msgstr "Indisponível"
+
+msgid "Muted"
+msgstr "Mudo"
+
+msgid "Active"
+msgstr "Ligado"
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "Brightness"
+msgstr "Brilho"
+
+msgid "Percentage"
+msgstr "Em porcentagem"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Output volume"
+msgstr "Volume de saída"
+
+msgid "Microphone volume"
+msgstr "Volume do microfone"
+
+msgid "Reading display brightness…"
+msgstr "Consultando o brilho dos monitores…"
+
+msgid "Brightness unavailable"
+msgstr "Brilho indisponível"
+
+msgid "No displays detected"
+msgstr "Nenhuma tela detectada"
+
+msgid " · Connected"
+msgstr " · Conectada"
+
+msgid "No network connection"
+msgstr "Sem conexão de rede"
+
+msgid "Interface    "
+msgstr "Interface    "
+
+msgid "Copy IPv4 address"
+msgstr "Copiar endereço IPv4"
+
+msgid "Address copied."
+msgstr "Endereço copiado."
+
+msgid "Finding devices…"
+msgstr "Buscando dispositivos…"
+
+msgid "No configurable mouse detected"
+msgstr "Nenhum mouse ajustável detectado"
+
+msgid "Pointing devices"
+msgstr "Dispositivos apontadores"
+
+msgid "In use"
+msgstr "Em uso"
+
+msgid "Pointer speed"
+msgstr "Velocidade do ponteiro"
+
+msgid "Natural scrolling"
+msgstr "Rolagem natural"
+
+msgid "Loading layouts…"
+msgstr "Consultando layouts…"
+
+msgid "Loading desktops…"
+msgstr "Consultando áreas de trabalho…"
+
+msgid "No layouts available"
+msgstr "Nenhum layout disponível"
+
+msgid "No desktops available"
+msgstr "Nenhuma área de trabalho disponível"
+
+msgid "Current layout"
+msgstr "Layout em uso"
+
+msgid "Switch desktop"
+msgstr "Alternar área de trabalho"
+
+msgid "Add desktop"
+msgstr "Adicionar área de trabalho"
+
+msgid "Background opacity"
+msgstr "Opacidade do fundo"
+
+msgid "Reset opacity"
+msgstr "Restaurar opacidade"
+
+msgid "KWin blurs the background behind Orla."
+msgstr "O KWin aplica o desfoque atrás do Orla."
+
+msgid "Changes the Plasma color scheme."
+msgstr "Altera o esquema de cores do Plasma."
+
+msgid "Prevents automatic sleep while enabled."
+msgstr "Impede a suspensão automática enquanto estiver ativo."
+
+msgid "Uses the night light schedule set in KDE."
+msgstr "Usa os horários de luz noturna definidos no KDE."
+
+msgid "Silences regular Plasma notifications."
+msgstr "Silencia os avisos comuns do Plasma."
+
+msgid "Do not disturb"
+msgstr "Não perturbe"
+
+msgid "Processor"
+msgstr "Processador"
+
+msgid "Memory"
+msgstr "Memória RAM"
+
+msgid "Measuring usage of "
+msgstr "Medindo uso de "
+
+msgid " unavailable"
+msgstr " sem leitura"
+
+msgid "Sleep"
+msgstr "Suspender"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Shut down"
+msgstr "Desligar"
+
+msgid "Lock"
+msgstr "Bloquear"
+
+msgid "Save open files before continuing."
+msgstr "Salve os arquivos abertos antes de continuar."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Vertical scrolling"
+msgstr "Rolagem vertical"
+
+msgid "Desktop controls"
+msgstr "Controles do desktop"
+
+msgid "Orla, control panel"
+msgstr "Orla, painel de controle"
+
+msgid "Press Enter or Space to open. Use the arrow keys to switch widgets."
+msgstr "Enter ou Espaço para abrir. Setas para mudar de widget."
+
+msgid "Orla · Control panel"
+msgstr "Orla · Painel de controle"
+
+msgid "Orla · Alarm"
+msgstr "Orla · Alarme"
+
+msgid "Orla · Timer"
+msgstr "Orla · Temporizador"
+
+msgid "Time is up."
+msgstr "O tempo acabou."
+
+msgid "Alarm for "
+msgstr "Alarme das "
+
+msgid "Clock, "
+msgstr "Relógio, "
+
+msgid "Orla · Clock"
+msgstr "Orla · Relógio"
+
+msgid "Hours"
+msgstr "Horas"
+
+msgid "Minutes"
+msgstr "Minutos"
+
+msgid "Seconds"
+msgstr "Segundos"
+
+msgid "Increase "
+msgstr "Aumentar "
+
+msgid "Alarm"
+msgstr "Alarme"
+
+msgid "Timer"
+msgstr "Temporizador"
+
+msgid ", current value "
+msgstr ", valor atual "
+
+msgid ", from 0 to "
+msgstr ", de 0 a "
+
+msgid ". Use the arrow keys to adjust."
+msgstr ". Use as setas para ajustar."
+
+msgid "Decrease "
+msgstr "Diminuir "
+
+msgid "Clock"
+msgstr "Relógio"
+
+msgid "Stopwatch"
+msgstr "Cronômetro"
+
+msgid "Reset the stopwatch?"
+msgstr "Zerar o cronômetro?"
+
+msgid "Cancel the timer?"
+msgstr "Cancelar o temporizador?"
+
+msgid "The recorded time and laps will be deleted."
+msgstr "O tempo registrado e as voltas serão apagados."
+
+msgid "The remaining time will be discarded."
+msgstr "O tempo restante será descartado."
+
+msgid "Keep"
+msgstr "Manter"
+
+msgid "Reset"
+msgstr "Zerar"
+
+msgid "Current time, "
+msgstr "Hora atual, "
+
+msgid "Alarm at "
+msgstr "Alarme às "
+
+msgid "Next alarm · "
+msgstr "Próximo alarme · "
+
+msgid "Once"
+msgstr "Uma vez"
+
+msgid "Every day"
+msgstr "Todos os dias"
+
+msgid "Disable alarm"
+msgstr "Desativar alarme"
+
+msgid "Enable alarm"
+msgstr "Ativar alarme"
+
+msgid "Stopwatch "
+msgstr "Cronômetro "
+
+msgid "running, "
+msgstr "em andamento, "
+
+msgid "stopped, "
+msgstr "parado, "
+
+msgid "No laps recorded"
+msgstr "Nenhuma volta registrada"
+
+msgid "Press Lap to record a time."
+msgstr "Use Volta para marcar o tempo."
+
+msgid "Stopwatch laps"
+msgstr "Voltas do cronômetro"
+
+msgid "Lap "
+msgstr "Volta "
+
+msgid "Lap"
+msgstr "Volta"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Resume"
+msgstr "Continuar"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Time remaining, "
+msgstr "Tempo restante, "
+
+msgid ", paused"
+msgstr ", pausado"
+
+msgid ", running"
+msgstr ", em andamento"
+
+msgid "Paused"
+msgstr "Pausado"
+
+msgid "Ends at "
+msgstr "Termina às "
+
+msgid "Open calendar"
+msgstr "Abrir calendário"
+
+msgid "Calendar, "
+msgstr "Calendário, "
+
+msgid "Orla · Calendar"
+msgstr "Orla · Calendário"
+
+msgid "Calendar"
+msgstr "Calendário"
+
+msgid "Month"
+msgstr "Mês"
+
+msgid "Holidays"
+msgstr "Feriados"
+
+msgid "Year"
+msgstr "Ano"
+
+msgid "Go to today"
+msgstr "Voltar para hoje"
+
+msgid "Today"
+msgstr "Hoje"
+
+msgid "Selected date"
+msgstr "Data selecionada"
+
+msgid "Selected month"
+msgstr "Mês selecionado"
+
+msgid ", current month"
+msgstr ", mês atual"
+
+msgid "Upcoming holidays and observances"
+msgstr "Próximos feriados e datas comemorativas"
+
+msgid "No upcoming events"
+msgstr "Nenhum evento próximo"
+
+msgid "Tomorrow"
+msgstr "Amanhã"
+
+msgid " · Observance"
+msgstr " · Data comemorativa"
+
+msgid " · Holiday"
+msgstr " · Feriado"
+
+msgid " · Special date"
+msgstr " · Comemorativa"
+
+msgid " · Disk "
+msgstr " · Disco "
+
+msgid "Open system monitor"
+msgstr "Abrir monitor do sistema"
+
+msgid "System monitor, "
+msgstr "Monitor do sistema, "
+
+msgid "Orla · System monitor"
+msgstr "Orla · Monitor do sistema"
+
+msgid "Now"
+msgstr "Agora"
+
+msgid "Charts"
+msgstr "Gráficos"
+
+msgid "Processes"
+msgstr "Processos"
+
+msgid "Reading sensors…"
+msgstr "Lendo sensores…"
+
+msgid "No readings available"
+msgstr "Nenhuma leitura disponível"
+
+msgid "Show CPU"
+msgstr "Mostrar CPU"
+
+msgid "Show GPU"
+msgstr "Mostrar GPU"
+
+msgid "Show processor"
+msgstr "Mostrar processador"
+
+msgid "Show graphics card"
+msgstr "Mostrar placa de vídeo"
+
+msgid "Swap"
+msgstr "Swap"
+
+msgid "Disk"
+msgstr "Disco"
+
+msgid "Swap memory"
+msgstr "Memória de troca"
+
+msgid "CPU temperature"
+msgstr "Temperatura da CPU"
+
+msgid "no reading"
+msgstr "sem leitura"
+
+msgid " degrees Celsius"
+msgstr " graus Celsius"
+
+msgid " percent"
+msgstr " por cento"
+
+msgid "Uptime"
+msgstr "Ligado há"
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Upload"
+msgstr "Upload"
+
+msgid "Could not refresh processes."
+msgstr "Falha ao atualizar processos."
+
+msgid "Could not request termination."
+msgstr "Falha ao solicitar encerramento."
+
+msgid "Running processes"
+msgstr "Processos em execução"
+
+msgid "Reading processes…"
+msgstr "Lendo processos…"
+
+msgid "No processes available"
+msgstr "Nenhum processo disponível"
+
+msgid " percent. "
+msgstr " por cento. "
+
+msgid "Asks for confirmation before ending"
+msgstr "Pede confirmação antes de encerrar"
+
+msgid "Cannot end this process"
+msgstr "Encerramento indisponível"
+
+msgid "End "
+msgstr "Encerrar "
+
+msgid "Requesting termination…"
+msgstr "Solicitando encerramento…"
+
+msgid "Requesting…"
+msgstr "Solicitando…"
+
+msgid "End"
+msgstr "Encerrar"
+
+msgid "No Media"
+msgstr "Sem mídia"
+
+msgid "Open player"
+msgstr "Abrir player"
+
+msgid "Music, "
+msgstr "Música, "
+
+msgid "Music, nothing playing"
+msgstr "Música, nada tocando"
+
+msgid "Orla · Music"
+msgstr "Orla · Música"
+
+msgid "Master volume"
+msgstr "Volume geral"
+
+msgid "Volume of "
+msgstr "Volume de "
+
+msgid "Unmute "
+msgstr "Ativar som de "
+
+msgid "Mute "
+msgstr "Silenciar "
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Application"
+msgstr "Aplicativo"
+
+msgid "No apps are playing audio"
+msgstr "Nenhum aplicativo reproduzindo áudio"
+
+msgid "Loading cover art"
+msgstr "Carregando capa"
+
+msgid "Play a song to see its lyrics."
+msgstr "Inicie uma música para acompanhar a letra."
+
+msgid "Looking for lyrics…"
+msgstr "Buscando letra…"
+
+msgid "Instrumental track"
+msgstr "Faixa instrumental"
+
+msgid "Could not fetch lyrics."
+msgstr "Não foi possível buscar a letra."
+
+msgid "No lyrics available for this track."
+msgstr "Letra indisponível para esta faixa."
+
+msgid "Could not load lyrics."
+msgstr "Não foi possível carregar a letra."
+
+msgid "Lyrics for this track"
+msgstr "Letra desta faixa"
+
+msgid "Paste lyrics or use LRC to sync. Kept until the track changes."
+msgstr "Cole a letra ou use LRC para sincronizar. Válida até trocar de faixa."
+
+msgid "[00:05.00] First line"
+msgstr "[00:05.00] Primeira linha"
+
+msgid "Show lyrics"
+msgstr "Mostrar letra"
+
+msgid "Try again"
+msgstr "Tentar novamente"
+
+msgid "Enter lyrics"
+msgstr "Inserir letra"
+
+msgid "Song lyrics"
+msgstr "Letra da música"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Player"
+msgstr "Player"
+
+msgid "Lyrics"
+msgstr "Letras"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Sources"
+msgstr "Fontes"
+
+msgid "Untitled"
+msgstr "Sem título"
+
+msgid "Playing"
+msgstr "Em reprodução"
+
+msgid "Nothing playing"
+msgstr "Nada tocando"
+
+msgid "Start playback"
+msgstr "Inicie uma mídia"
+
+msgid "Playback position"
+msgstr "Posição da reprodução"
+
+msgid " of "
+msgstr " de "
+
+msgid "Duration unavailable"
+msgstr "Duração indisponível"
+
+msgid "Shuffle"
+msgstr "Aleatório"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Play"
+msgstr "Reproduzir"
+
+msgid "Next"
+msgstr "Próxima"
+
+msgid "Repeat off"
+msgstr "Repetição desativada"
+
+msgid "Repeat track"
+msgstr "Repetir faixa"
+
+msgid "Repeat playlist"
+msgstr "Repetir lista"
+
+msgid "Available players"
+msgstr "Reprodutores disponíveis"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Player "
+msgstr "Reprodutor "
+
+msgid "No players available"
+msgstr "Nenhum reprodutor disponível"
+
+msgid "Play music or a video to control playback."
+msgstr "Inicie uma música ou um vídeo para controlar a reprodução."
+
+msgid "Invalid process identifier."
+msgstr "Identificação do processo inválida."
+
+msgid "Safe termination by PID is not supported."
+msgstr "O sistema não oferece encerramento seguro por PID."
+
+msgid "The process changed. Refresh the list."
+msgstr "O processo já mudou. Atualize a lista."
+
+msgid "This process belongs to another account or is protected."
+msgstr "O processo pertence a outra conta ou está protegido."
+
+msgid "The process already exited."
+msgstr "O processo já saiu."
+
+msgid "Unable to request termination."
+msgstr "Não foi possível solicitar o encerramento."
+
+msgid "Termination requested."
+msgstr "Encerramento solicitado."
+
+msgid "Could not read processes."
+msgstr "Não foi possível ler os processos."
+
+msgid "New Year’s Day"
+msgstr "Confraternização Universal"
+
+msgid "Labour Day"
+msgstr "Dia do Trabalho"
+
+msgid "Brazilian Independence Day"
+msgstr "Independência do Brasil"
+
+msgid "Our Lady of Aparecida"
+msgstr "Nossa Senhora Aparecida"
+
+msgid "All Souls’ Day"
+msgstr "Finados"
+
+msgid "Proclamation of the Republic"
+msgstr "Proclamação da República"
+
+msgid "Black Awareness Day"
+msgstr "Consciência Negra"
+
+msgid "Christmas"
+msgstr "Natal"
+
+msgid "Christmas Eve"
+msgstr "Véspera de Natal"
+
+msgid "New Year’s Eve"
+msgstr "Véspera de Ano Novo"
+
+msgid "Brazilian Valentine’s Day"
+msgstr "Dia dos Namorados"
+
+msgid "Carnival"
+msgstr "Carnaval"
+
+msgid "Good Friday"
+msgstr "Paixão de Cristo"
+
+msgid "Easter"
+msgstr "Páscoa"
+
+msgid "Could not open System Settings."
+msgstr "Não foi possível abrir as Configurações do Sistema."
+
+msgid "Desktop"
+msgstr "Desktop"
+
+#, kde-format
+msgid "Up for %1 d and %2 h"
+msgstr "Ligado há %1 d e %2 h"
+
+#, kde-format
+msgid "Up for %1 h and %2 min"
+msgstr "Ligado há %1 h e %2 min"
+
+msgid "This control is unavailable."
+msgstr "Este controle está indisponível."
+
+msgid "Could not apply this setting."
+msgstr "Não foi possível aplicar o controle."
+
+msgid "Keep the session awake"
+msgstr "Manter a sessão acordada"
+
+msgid "KDE did not respond to this option."
+msgstr "O KDE não respondeu a esta opção."
+
+msgid "List unavailable."
+msgstr "Lista indisponível."
+
+msgid "KDE rejected the change."
+msgstr "O KDE recusou a alteração."
+
+msgid " · Brightness unavailable"
+msgstr " · Brilho indisponível"
+
+msgid " · Checking…"
+msgstr " · Consultando…"
+
+msgid " · Unsaved changes may be lost."
+msgstr " · Alterações não salvas podem ser perdidas."
+
+msgid "Lock the session?"
+msgstr "Bloquear a sessão?"
+
+msgid "Put the computer to sleep?"
+msgstr "Suspender o computador?"
+
+msgid "Restart the computer?"
+msgstr "Reiniciar o computador?"
+
+msgid "Shut down the computer?"
+msgstr "Desligar o computador?"
+
+msgid "Previous year"
+msgstr "Ano anterior"
+
+msgid "Next year"
+msgstr "Ano seguinte"
+
+msgid "Previous month"
+msgstr "Mês anterior"
+
+msgid "Next month"
+msgstr "Mês seguinte"
+
+#, kde-format
+msgid "In %1 days"
+msgstr "Em %1 dias"
+
+#, kde-format
+msgid "Adjust brightness for %1 displays"
+msgstr "Ajustar brilho de %1 telas"
+
+#, kde-format
+msgid "Brightness · %1 displays"
+msgstr "Brilho · %1 telas"
+
+#, kde-format
+msgid "End %1?"
+msgstr "Encerrar %1?"
+
+#, kde-format
+msgid "Screen %1"
+msgstr "Tela %1"
+
+#, kde-format
+msgid "%1 in use"
+msgstr "%1 em uso"
+
+#, kde-format
+msgid "Brightness of %1"
+msgstr "Brilho de %1"
+
+#, kde-format
+msgid "%1 · week %2"
+msgstr "%1 · semana %2"
+
+msgid "Reads the values shown for volume, brightness, opacity and playback."
+msgstr "Lê os valores exibidos nos controles de volume, brilho, opacidade e reprodução."

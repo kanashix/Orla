@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import QtQuick.Controls.Basic
 import QtQuick.Effects
 import org.kde.coreaddons as CoreAddons
@@ -21,13 +22,13 @@ OrlaSurface {
     readonly property int mouseIndex: Math.max(0, devices.findIndex(device => device.id === mouseId))
     readonly property var p: prefs.data
     readonly property var mouse: devices[mouseIndex] || ({})
-    readonly property var titles: ({"audio":"Áudio","mouse":"Mouse","keyboard":"Teclado","notifications":"Notificações","desktops":"Áreas de trabalho","monitor":"Monitor do sistema","network":networkName,"displays":"Monitores","dark":"Modo escuro","night":"Luz noturna","awake":"Não dormir","mic":"Microfone","settings":"Aparência do Orla","power":"Energia","lock":"Bloquear sessão"})
+    readonly property var titles: ({"audio":Ki.KI18n.i18nd("orla", "Audio"),"mouse":Ki.KI18n.i18nd("orla", "Mouse"),"keyboard":Ki.KI18n.i18nd("orla", "Keyboard"),"notifications":Ki.KI18n.i18nd("orla", "Notifications"),"desktops":Ki.KI18n.i18nd("orla", "Desktops"),"monitor":Ki.KI18n.i18nd("orla", "System monitor"),"network":networkName,"displays":Ki.KI18n.i18nd("orla", "Displays"),"dark":Ki.KI18n.i18nd("orla", "Dark mode"),"night":Ki.KI18n.i18nd("orla", "Night light"),"awake":Ki.KI18n.i18nd("orla", "Keep awake"),"mic":Ki.KI18n.i18nd("orla", "Microphone"),"settings":Ki.KI18n.i18nd("orla", "Orla appearance"),"power":Ki.KI18n.i18nd("orla", "Power"),"lock":Ki.KI18n.i18nd("orla", "Lock session")})
     Backend.Preferences { id:prefs; onError: msg=>root.message(msg) }
     Backend.DesktopControls { id: controls }
     CoreAddons.KUser { id: account }
-    readonly property string userName: account.fullName.trim() || account.loginName || "Usuário"
+    readonly property string userName: account.fullName.trim() || account.loginName || Ki.KI18n.i18nd("orla", "User")
     readonly property string networkName: s.networkType === "wifi" ? "Wi-Fi" :
-        s.networkType === "ethernet" ? "Ethernet" : s.networkType ? "Rede móvel" : "Rede"
+        s.networkType === "ethernet" ? "Ethernet" : s.networkType ? Ki.KI18n.i18nd("orla", "Mobile network") : Ki.KI18n.i18nd("orla", "Network")
     property var screens: Qt.application.screens
     readonly property int screenCount: screens.length
     readonly property int quickCount: screenCount <= 2 ? screenCount : 0
@@ -162,15 +163,15 @@ OrlaSurface {
             anchors.centerIn: parent
             spacing: root.sm
             Accessible.role: Accessible.PageTabList
-            Accessible.name: "Painel de controle"
-            Accessible.description: "Ctrl+Tab para mudar de seção. Tab para acessar os controles."
+            Accessible.name: Ki.KI18n.i18nd("orla", "Control panel")
+            Accessible.description: Ki.KI18n.i18nd("orla", "Ctrl+Tab to switch sections. Tab to reach controls.")
             OrlaSections {
                 id: railButtons
                 vertical: true
                 current: model.findIndex(entry => entry[2] === root.page)
-                model: [["volume","Áudio","audio"],["mouse","Mouse","mouse"],
-                        ["keyboard","Teclado","keyboard"],["notifications","Notificações","notifications"],
-                        ["grid","Áreas de trabalho","desktops"],["cpu","Monitor do sistema","monitor"]]
+                model: [["volume",Ki.KI18n.i18nd("orla", "Audio"),"audio"],["mouse",Ki.KI18n.i18nd("orla", "Mouse"),"mouse"],
+                        ["keyboard",Ki.KI18n.i18nd("orla", "Keyboard"),"keyboard"],["notifications",Ki.KI18n.i18nd("orla", "Notifications"),"notifications"],
+                        ["grid",Ki.KI18n.i18nd("orla", "Desktops"),"desktops"],["cpu",Ki.KI18n.i18nd("orla", "System monitor"),"monitor"]]
                 Action {
                     required property var modelData
                     glyph: modelData[0]; hint: modelData[1]; surface: "transparent"
@@ -206,7 +207,7 @@ OrlaSurface {
                     anchors.centerIn: parent; visible: avatar.status === Image.Loading
                     ink: root.ink; animate: root.duration > 0
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: "Carregando foto"
+                    Accessible.name: Ki.KI18n.i18nd("orla", "Loading profile picture")
                 }
                 Image {
                     id: avatar; anchors.fill: parent; source: account.faceIconUrl
@@ -221,20 +222,20 @@ OrlaSurface {
             Column {
                 visible: !notice.visible
                 x: root.rail+root.md; anchors.verticalCenter: parent.verticalCenter; spacing: root.xs
-                LabelText { Accessible.role: Accessible.StaticText; Accessible.name: "Usuário " + userName + ", " + root.up; text: userName; font: root.fonts.title; width: 300 }
+                LabelText { Accessible.role: Accessible.StaticText; Accessible.name: Ki.KI18n.i18nd("orla", "User ") + userName + ", " + root.up; text: userName; font: root.fonts.title; width: 300 }
                 LabelText { text: root.up; font: root.fonts.caption; color:root.ink; opacity:0.87; width:300 }
             }
             Row {
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: root.md
                 Row {
                     spacing: root.sm
-                    Action { glyph: "mix"; hint: "Aparência do Orla"; onClicked: root.launch("settings") }
-                    Action { objectName:"systemSettings"; glyph:"settings"; hint:"Configurações do Sistema"; onClicked:controls.systemSettings() }
+                    Action { glyph: "mix"; hint: Ki.KI18n.i18nd("orla", "Orla appearance"); onClicked: root.launch("settings") }
+                    Action { objectName:"systemSettings"; glyph:"settings"; hint:Ki.KI18n.i18nd("orla", "System Settings"); onClicked:controls.systemSettings() }
                 }
                 Row {
                     spacing: root.sm
-                    Action { glyph: "lock"; hint: "Bloquear sessão"; onClicked: root.launch("lock") }
-                    Action { glyph: "power"; hint: "Opções de energia"; onClicked: root.launch("power") }
+                    Action { glyph: "lock"; hint: Ki.KI18n.i18nd("orla", "Lock session"); onClicked: root.launch("lock") }
+                    Action { glyph: "power"; hint: Ki.KI18n.i18nd("orla", "Power options"); onClicked: root.launch("power") }
                 }
             }
         }
@@ -257,18 +258,18 @@ OrlaSurface {
                     }
                 }
             }
-            Tile { title:root.networkName; detail:s.network?"Conectada":"Sem conexão"; selected:!!s.network; glyph:s.networkType==="wifi"?"wifi":"network"; module:"network" }
-            Tile { title:root.screenCount===1?"Monitor":"Monitores"; detail:root.screenCount+" em uso"; glyph:"display"; module:"displays" }
-            Tile { title:"Modo escuro"; detail:selected?"Ativado":"Desativado"; selected:!!s.dark; glyph:"dark"; module:"dark" }
-            Tile { title:"Luz noturna"; detail:selected?"Ativada":"Desativada"; selected:!!s.night; glyph:"night"; module:"night" }
-            Tile { title:"Não dormir"; detail:selected?"Ativado":"Desativado"; selected:!!s.awake; glyph:"awake"; module:"awake" }
-            Tile { title:"Microfone"; detail:!s.micAvailable?"Indisponível":s.micMuted?"Mudo":"Ligado"; selected:!!s.micAvailable && !s.micMuted; glyph:s.micMuted?"micOff":"mic"; module:"mic" }
+            Tile { title:root.networkName; detail:s.network?Ki.KI18n.i18nd("orla", "Connected"):Ki.KI18n.i18nd("orla", "Disconnected"); selected:!!s.network; glyph:s.networkType==="wifi"?"wifi":"network"; module:"network" }
+            Tile { title:root.screenCount===1?Ki.KI18n.i18nd("orla", "Display"):Ki.KI18n.i18nd("orla", "Displays"); detail:Ki.KI18n.i18nd("orla", "%1 in use", root.screenCount); glyph:"display"; module:"displays" }
+            Tile { title:Ki.KI18n.i18nd("orla", "Dark mode"); detail:selected?Ki.KI18n.i18nd("orla", "On"):Ki.KI18n.i18nd("orla", "Off"); selected:!!s.dark; glyph:"dark"; module:"dark" }
+            Tile { title:Ki.KI18n.i18nd("orla", "Night light"); detail:selected?Ki.KI18n.i18nd("orla", "Enabled"):Ki.KI18n.i18nd("orla", "Disabled"); selected:!!s.night; glyph:"night"; module:"night" }
+            Tile { title:Ki.KI18n.i18nd("orla", "Keep awake"); detail:selected?Ki.KI18n.i18nd("orla", "On"):Ki.KI18n.i18nd("orla", "Off"); selected:!!s.awake; glyph:"awake"; module:"awake" }
+            Tile { title:Ki.KI18n.i18nd("orla", "Microphone"); detail:!s.micAvailable?Ki.KI18n.i18nd("orla", "Unavailable"):s.micMuted?Ki.KI18n.i18nd("orla", "Muted"):Ki.KI18n.i18nd("orla", "Active"); selected:!!s.micAvailable && !s.micMuted; glyph:s.micMuted?"micOff":"mic"; module:"mic" }
         }
         Row {
             spacing:root.md
             Level {
                 width: root.screenCount === 0 ? 632 : root.screenCount === 2 ? 200 : 308
-                title:"Som"; key:"volume"; glyph:s.muted?"muted":"volume"
+                title:Ki.KI18n.i18nd("orla", "Sound"); key:"volume"; glyph:s.muted?"muted":"volume"
             }
             Repeater {
                 model: root.quickCount
@@ -278,18 +279,18 @@ OrlaSurface {
                     width: root.screenCount === 1 ? 308 : 200
                     connector: root.screens[index]?.name || ""
                     key: "brightness:" + connector
-                    title: root.screenCount === 1 ? "Brilho" : connector || "Tela " + (index + 1)
+                    title: root.screenCount === 1 ? Ki.KI18n.i18nd("orla", "Brightness") : connector || Ki.KI18n.i18nd("orla", "Screen %1", index + 1)
                 }
             }
             Action {
                 visible: root.screenCount > 2
                 width: 308; height: 60
-                hint: "Ajustar brilho de " + root.screenCount + " telas"
+                hint: Ki.KI18n.i18nd("orla", "Adjust brightness for %1 displays", root.screenCount)
                 onClicked: root.launch("displays")
                 contentItem: Row {
                     leftPadding: root.md; spacing: root.sm
                     IconSlot { anchors.verticalCenter: parent.verticalCenter; kind: "sun"; ink:root.ink }
-                    LabelText { anchors.verticalCenter: parent.verticalCenter; text: "Brilho · " + root.screenCount + " telas"; font:root.fonts.label }
+                    LabelText { anchors.verticalCenter: parent.verticalCenter; text: Ki.KI18n.i18nd("orla", "Brightness · %1 displays", root.screenCount); font:root.fonts.label }
                 }
             }
         }
@@ -299,12 +300,12 @@ OrlaSurface {
         objectName: "OrlaPercent"
         Accessible.onIncreaseAction: if (enabled && visible && value < to) { increase(); moved() }
         Accessible.onDecreaseAction: if (enabled && visible && value > from) { decrease(); moved() }
-        OrlaTip { mainText: level.controlName; subText: level.enabled ? Math.round(level.value) + "%" : "Indisponível" }
+        OrlaTip { mainText: level.controlName; subText: level.enabled ? Math.round(level.value) + "%" : Ki.KI18n.i18nd("orla", "Unavailable") }
         property string key
         property string connector: ""
         property string title: connector
         readonly property string displayLabel: connector ? root.monitorLabel(connector, root.screens) : ""
-        readonly property string controlName: connector ? "Brilho de " + displayLabel : title
+        readonly property string controlName: connector ? Ki.KI18n.i18nd("orla", "Brightness of %1", displayLabel) : title
         property string glyph:"sun"
         property int actual: key==="opacity"?p.opacity:key==="speed"?(root.mouse.speed??-1):(s[key]??-1)
         property string targetMouse: ""
@@ -313,7 +314,7 @@ OrlaSurface {
         opacity: enabled ? 1 : root.tones.disabledOpacity
         enabled:actual>=0; wheelEnabled:false
         Accessible.name: controlName
-        Accessible.description: enabled ? "Em porcentagem" : "Indisponível"
+        Accessible.description: enabled ? Ki.KI18n.i18nd("orla", "Percentage") : Ki.KI18n.i18nd("orla", "Unavailable")
         Binding on value { value:Math.max(level.from,level.actual); when: !level.pressed && ((!send.running && !hold.running) || (level.key === "speed" && level.targetMouse !== root.mouse.id)); restoreMode:Binding.RestoreNone }
         onKeyChanged: {
             send.stop()
@@ -427,7 +428,7 @@ OrlaSurface {
     Item {
         visible:!!root.page
         x:root.rail+2*root.md; y:root.md; width:632; height:340
-        Action { id:backBtn; glyph:"back"; hint:"Voltar"; onClicked:root.back() }
+        Action { id:backBtn; glyph:"back"; hint:Ki.KI18n.i18nd("orla", "Back"); onClicked:root.back() }
         LabelText { Accessible.role: Accessible.Heading; Accessible.name: text; visible: !notice.visible; x:root.rail; height:48; verticalAlignment:Text.AlignVCenter; text:root.titles[root.page]||""; font: root.fonts.title }
         Item {
             y: root.rail; width: parent.width; height: 276
@@ -464,13 +465,13 @@ OrlaSurface {
                     readonly property string view:root.page
                     Column {
                         visible:body.view==="audio" || body.view==="mic"; spacing:root.sm
-                        Level { width:600; title:"Volume de saída"; key:"volume"; glyph:"volume" }
+                        Level { width:600; title:Ki.KI18n.i18nd("orla", "Output volume"); key:"volume"; glyph:"volume" }
                         Row {
                             spacing:root.md
-                            Option { width:292; toggleMode:true; label:"Som"; selected:enabled && !s.muted; enabled:s.volume>=0; onClicked:controls.act("mute",0) }
-                            Option { width:292; toggleMode:true; label:"Microfone"; selected:enabled && !s.micMuted; enabled:!!s.micAvailable; onClicked:controls.act("mic",0) }
+                            Option { width:292; toggleMode:true; label:Ki.KI18n.i18nd("orla", "Sound"); selected:enabled && !s.muted; enabled:s.volume>=0; onClicked:controls.act("mute",0) }
+                            Option { width:292; toggleMode:true; label:Ki.KI18n.i18nd("orla", "Microphone"); selected:enabled && !s.micMuted; enabled:!!s.micAvailable; onClicked:controls.act("mic",0) }
                         }
-                        Level { width:600; title:"Volume do microfone"; key:"micVolume"; glyph:"mic" }
+                        Level { width:600; title:Ki.KI18n.i18nd("orla", "Microphone volume"); key:"micVolume"; glyph:"mic" }
                     }
                     Column {
                         visible:body.view==="displays"; spacing:root.md
@@ -483,23 +484,23 @@ OrlaSurface {
                                 width: 600
                                 connector: root.screens[index]?.name || ""
                                 key: "brightness:" + connector
-                                title: (displayLabel || "Tela " + (index + 1)) +
-                                    (enabled ? "" : root.s.displaysReady ? " · Brilho indisponível" : " · Consultando…")
+                                title: (displayLabel || Ki.KI18n.i18nd("orla", "Screen %1", index + 1)) +
+                                    (enabled ? "" : root.s.displaysReady ? Ki.KI18n.i18nd("orla", " · Brightness unavailable") : Ki.KI18n.i18nd("orla", " · Checking…"))
                             }
                         }
                         DataState {
                             visible: !root.screenCount || !root.s.displaysReady
                             unresolved: !root.s.displaysReady
-                            waiting: "Consultando o brilho dos monitores…"
-                            empty: root.screenCount ? "Brilho indisponível" : "Nenhuma tela detectada"
+                            waiting: Ki.KI18n.i18nd("orla", "Reading display brightness…")
+                            empty: root.screenCount ? Ki.KI18n.i18nd("orla", "Brightness unavailable") : Ki.KI18n.i18nd("orla", "No displays detected")
                         }
                     }
                     Column {
                         visible:body.view==="network"; spacing:root.md
-                        Info { text:s.network?root.networkName+" · Conectada":"Sem conexão de rede" }
-                        Info { text:"Interface    "+(s.interface||"—") }
+                        Info { text:s.network?root.networkName+Ki.KI18n.i18nd("orla", " · Connected"):Ki.KI18n.i18nd("orla", "No network connection") }
+                        Info { text:Ki.KI18n.i18nd("orla", "Interface    ")+(s.interface||"—") }
                         Info { text:"IPv4         "+(s.ip||"—") }
-                        Option { label:"Copiar endereço IPv4"; enabled:!!s.ip; onClicked:{ address.selectAll(); address.copy(); root.message("Endereço copiado.", true) } }
+                        Option { label:Ki.KI18n.i18nd("orla", "Copy IPv4 address"); enabled:!!s.ip; onClicked:{ address.selectAll(); address.copy(); root.message(Ki.KI18n.i18nd("orla", "Address copied."), true) } }
                         TextEdit { id:address; Accessible.ignored: true; text:s.ip||""; visible:false; readOnly:true }
                     }
                     Column {
@@ -507,7 +508,7 @@ OrlaSurface {
                         spacing: root.sm
                         DataState {
                             visible: !root.devices.length; unresolved: p.mice == null
-                            waiting: "Buscando dispositivos…"; empty: "Nenhum mouse ajustável detectado"
+                            waiting: Ki.KI18n.i18nd("orla", "Finding devices…"); empty: Ki.KI18n.i18nd("orla", "No configurable mouse detected")
                         }
                         Option {
                             id: mouseSelector
@@ -529,7 +530,7 @@ OrlaSurface {
                             id: mouseMenu
                             objectName: "mouseMenu"
                             Accessible.role: Accessible.List
-                            Accessible.name: "Dispositivos apontadores"
+                            Accessible.name: Ki.KI18n.i18nd("orla", "Pointing devices")
                             visible: false
                             width: body.width
                             height: Math.max(0, Math.min(count, 3) * (rowHeight + spacing) - spacing)
@@ -577,13 +578,13 @@ OrlaSurface {
                                 label: modelData.name
                                 choiceMode: true
                                 selected: index === root.mouseIndex
-                                detail: selected ? "Em uso" : ""
+                                detail: selected ? Ki.KI18n.i18nd("orla", "In use") : ""
                                 focusPolicy: Qt.NoFocus
                                 onClicked: mouseMenu.choose(index)
                             }
                         }
-                        Level { visible: !!root.mouse.id && !mouseMenu.visible; width:600; key:"speed"; title:"Velocidade do ponteiro"; glyph:"mouse" }
-                        Option { visible: !!root.mouse.id && !mouseMenu.visible; toggleMode:true; label:"Rolagem natural"; selected:!!root.mouse.natural; detail:selected?"Ativada":"Desativada"; onClicked:prefs.apply("natural",root.mouseIndex,0) }
+                        Level { visible: !!root.mouse.id && !mouseMenu.visible; width:600; key:"speed"; title:Ki.KI18n.i18nd("orla", "Pointer speed"); glyph:"mouse" }
+                        Option { visible: !!root.mouse.id && !mouseMenu.visible; toggleMode:true; label:Ki.KI18n.i18nd("orla", "Natural scrolling"); selected:!!root.mouse.natural; detail:selected?Ki.KI18n.i18nd("orla", "Enabled"):Ki.KI18n.i18nd("orla", "Disabled"); onClicked:prefs.apply("natural",root.mouseIndex,0) }
                     }
                     Column {
                         visible:body.view==="keyboard" || body.view==="desktops"; spacing:root.sm
@@ -592,10 +593,10 @@ OrlaSurface {
                             id: optionsState
                             readonly property var entries: parent.keyboard ? p.layouts : p.desktops
                             visible: !entries?.length; unresolved: entries == null
-                            waiting: parent.keyboard ? "Consultando layouts…" : "Consultando áreas de trabalho…"
-                            empty: parent.keyboard ? "Nenhum layout disponível" : "Nenhuma área de trabalho disponível"
+                            waiting: parent.keyboard ? Ki.KI18n.i18nd("orla", "Loading layouts…") : Ki.KI18n.i18nd("orla", "Loading desktops…")
+                            empty: parent.keyboard ? Ki.KI18n.i18nd("orla", "No layouts available") : Ki.KI18n.i18nd("orla", "No desktops available")
                         }
-                        Info { visible: !optionsState.visible; text:parent.keyboard?"Layout em uso":"Alternar área de trabalho" }
+                        Info { visible: !optionsState.visible; text:parent.keyboard?Ki.KI18n.i18nd("orla", "Current layout"):Ki.KI18n.i18nd("orla", "Switch desktop") }
                         Repeater {
                             model:parent.visible?(parent.keyboard?p.layouts:p.desktops)||[]:[]
                             Option {
@@ -604,42 +605,42 @@ OrlaSurface {
                                 choiceMode: true
                                 label:modelData.name
                                 selected:body.view==="keyboard"?index===p.layout:modelData.id===p.current
-                                detail:selected?"Em uso":""
+                                detail:selected?Ki.KI18n.i18nd("orla", "In use"):""
                                 onClicked:prefs.apply(body.view==="keyboard"?"layout":"desktop",index,0)
                             }
                         }
-                        Option { visible:!parent.keyboard; label:"Adicionar área de trabalho"; glyph:"plus"; enabled:!p.pending && (p.desktops||[]).length<20; onClicked:prefs.apply("create",0,0) }
+                        Option { visible:!parent.keyboard; label:Ki.KI18n.i18nd("orla", "Add desktop"); glyph:"plus"; enabled:!p.pending && (p.desktops||[]).length<20; onClicked:prefs.apply("create",0,0) }
                     }
                     Column {
                         visible:body.view==="settings"; spacing:root.md
-                        Level { width:600; title:"Opacidade do fundo"; key:"opacity"; glyph:"dark" }
-                        Option { label:"Restaurar opacidade"; detail:"48%"; onClicked:prefs.apply("opacity",0,48) }
-                        Info { text:"O KWin aplica o desfoque atrás do Orla." }
+                        Level { width:600; title:Ki.KI18n.i18nd("orla", "Background opacity"); key:"opacity"; glyph:"dark" }
+                        Option { label:Ki.KI18n.i18nd("orla", "Reset opacity"); detail:"48%"; onClicked:prefs.apply("opacity",0,48) }
+                        Info { text:Ki.KI18n.i18nd("orla", "KWin blurs the background behind Orla.") }
                     }
                     Column {
                         visible:["dark","awake","night","notifications"].includes(body.view)
                         spacing:root.md
-                        Info { text:({dark:"Altera o esquema de cores do Plasma.",awake:"Impede a suspensão automática enquanto estiver ativo.",night:"Usa os horários de luz noturna definidos no KDE.",notifications:"Silencia os avisos comuns do Plasma."})[body.view]||"" }
+                        Info { text:({dark:Ki.KI18n.i18nd("orla", "Changes the Plasma color scheme."),awake:Ki.KI18n.i18nd("orla", "Prevents automatic sleep while enabled."),night:Ki.KI18n.i18nd("orla", "Uses the night light schedule set in KDE."),notifications:Ki.KI18n.i18nd("orla", "Silences regular Plasma notifications.")})[body.view]||"" }
                         Option {
                             toggleMode: true
-                            label:body.view==="notifications"?"Não perturbe":root.titles[body.view]||""
+                            label:body.view==="notifications"?Ki.KI18n.i18nd("orla", "Do not disturb"):root.titles[body.view]||""
                             selected:body.view==="notifications"?!!p.quiet:!!s[body.view]
                             enabled:body.view==="night"?!!s.nightAvailable:body.view!=="notifications" || p.quiet!==undefined
-                            detail:!enabled?"Indisponível":selected?"Ativado":"Desativado"
+                            detail:!enabled?Ki.KI18n.i18nd("orla", "Unavailable"):selected?Ki.KI18n.i18nd("orla", "On"):Ki.KI18n.i18nd("orla", "Off")
                             onClicked:if(body.view==="notifications") prefs.apply("quiet",0,0); else controls.act(body.view,0)
                         }
                     }
                     Column {
                         visible:body.view==="monitor"; spacing:root.md
                         Repeater {
-                            model:[["Processador",s.cpu],["Memória RAM",s.ram]]
+                            model:[[Ki.KI18n.i18nd("orla", "Processor"),s.cpu],[Ki.KI18n.i18nd("orla", "Memory"),s.ram]]
                             Column {
                                 required property var modelData
                                 spacing:root.sm
                                 DataState {
                                     visible: !(modelData[1] >= 0)
-                                    waiting: "Medindo uso de " + modelData[0].toLowerCase() + "…"
-                                    empty: modelData[0] + " sem leitura"
+                                    waiting: Ki.KI18n.i18nd("orla", "Measuring usage of ") + modelData[0].toLowerCase() + "…"
+                                    empty: modelData[0] + Ki.KI18n.i18nd("orla", " unavailable")
                                 }
                                 Info { visible: modelData[1] >= 0; text: modelData[0] + "   " + modelData[1] + "%" }
                                 OrlaMeter {
@@ -654,25 +655,25 @@ OrlaSurface {
                     }
                     Column {
                         visible:body.view==="power" && !root.confirm; spacing:root.sm
-                        Option { label:"Suspender"; glyph:"next"; onClicked:root.confirm="suspend" }
-                        Option { label:"Reiniciar"; glyph:"next"; onClicked:root.confirm="reboot" }
-                        Option { label:"Desligar"; glyph:"next"; onClicked:root.confirm="shutdown" }
+                        Option { label:Ki.KI18n.i18nd("orla", "Sleep"); glyph:"next"; onClicked:root.confirm="suspend" }
+                        Option { label:Ki.KI18n.i18nd("orla", "Restart"); glyph:"next"; onClicked:root.confirm="reboot" }
+                        Option { label:Ki.KI18n.i18nd("orla", "Shut down"); glyph:"next"; onClicked:root.confirm="shutdown" }
                     }
                     Column {
                         visible:body.view==="lock" || !!root.confirm; spacing:root.md
-                        property string verb:({suspend:"Suspender",reboot:"Reiniciar",shutdown:"Desligar"})[root.confirm]||"Bloquear"
+                        property string verb:({suspend:Ki.KI18n.i18nd("orla", "Sleep"),reboot:Ki.KI18n.i18nd("orla", "Restart"),shutdown:Ki.KI18n.i18nd("orla", "Shut down")})[root.confirm]||Ki.KI18n.i18nd("orla", "Lock")
                         OrlaNotice {
                             width: 600; tones: root.tones; fonts: root.fonts
-                            title: parent.verb + (body.view === "lock" ? " a sessão?" : " o computador?")
+                            title: ({ suspend: Ki.KI18n.i18nd("orla", "Put the computer to sleep?"), reboot: Ki.KI18n.i18nd("orla", "Restart the computer?"), shutdown: Ki.KI18n.i18nd("orla", "Shut down the computer?") })[root.confirm] || Ki.KI18n.i18nd("orla", "Lock the session?")
                             kind: ["reboot","shutdown"].includes(root.confirm) ? OrlaNotice.Warning : OrlaNotice.Info
-                            detail: kind === OrlaNotice.Warning ? "Salve os arquivos abertos antes de continuar." : ""
+                            detail: kind === OrlaNotice.Warning ? Ki.KI18n.i18nd("orla", "Save open files before continuing.") : ""
                         }
                         Row {
                             spacing: root.sm
                             Decision {
                                 KeyNavigation.tab: accept
                                 KeyNavigation.backtab: accept
-                                hint: "Cancelar"
+                                hint: Ki.KI18n.i18nd("orla", "Cancel")
                                 onVisibleChanged: if (visible) forceActiveFocus(Qt.TabFocusReason)
                                 onClicked: root.back()
                             }

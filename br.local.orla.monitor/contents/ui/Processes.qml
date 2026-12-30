@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -56,10 +57,10 @@ Item {
                         list.contentY=list.originY+Math.max(0,Math.min(offset,list.contentHeight-list.height))
                     }
                 }
-                if(result.message) root.notify(result.message, result.ok === true)
+                if(result.message) root.notify(Ki.KI18n.i18nd("orla", result.message), result.ok === true)
             } catch(error) {
                 console.warn("Orla",error)
-                root.notify(reading?"Falha ao atualizar processos.":"Falha ao solicitar encerramento.")
+                root.notify(reading?Ki.KI18n.i18nd("orla", "Could not refresh processes."):Ki.KI18n.i18nd("orla", "Could not request termination."))
             } finally {
                 if(reading) root.refreshing=false
                 else {root.stopping=false;root.pending=null;Qt.callLater(root.refresh)}
@@ -85,7 +86,7 @@ Item {
         ListView {
             id: list
             Accessible.role: Accessible.List
-            Accessible.name: "Processos em execução"
+            Accessible.name: Ki.KI18n.i18nd("orla", "Running processes")
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true; spacing: Orla.gap
@@ -96,12 +97,12 @@ Item {
                 anchors.centerIn: parent; width: list.width; fonts: Orla.fonts
                 visible: !list.count && !root.notice
                 kind: !root.loaded && root.refreshing ? OrlaNotice.Loading : OrlaNotice.Empty
-                title: kind === OrlaNotice.Loading ? "Lendo processos…" : "Nenhum processo disponível"
+                title: kind === OrlaNotice.Loading ? Ki.KI18n.i18nd("orla", "Reading processes…") : Ki.KI18n.i18nd("orla", "No processes available")
             }
             delegate: OrlaListRow {
                 id: entry
                 Accessible.role: Accessible.ListItem
-                Accessible.name: modelData.name + ", PID " + modelData.pid + ", " + Math.round(modelData.mib) + " MiB, CPU " + modelData.cpu + " por cento"
+                Accessible.name: modelData.name + ", PID " + modelData.pid + ", " + Math.round(modelData.mib) + " MiB, CPU " + modelData.cpu + Ki.KI18n.i18nd("orla", " percent")
                 required property int index
                 viewport: list
                 required property var modelData
@@ -125,7 +126,7 @@ Item {
                         Layout.bottomMargin: Orla.inset
                         Layout.preferredWidth: Math.ceil(memorySize.advanceWidth); horizontalAlignment: Text.AlignRight
                         fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
-                        text: entry.modelData.mib>=1024 ? (entry.modelData.mib/1024).toFixed(1)+" GiB" : Math.round(entry.modelData.mib)+" MiB"
+                        text: entry.modelData.mib>=1024 ? (entry.modelData.mib/1024).toLocaleString(Qt.locale(), "f", 1)+" GiB" : Math.round(entry.modelData.mib)+" MiB"
                         font: Orla.fonts.caption; color: Orla.secondary
                     }
                     LabelText { Layout.bottomMargin: Orla.inset; Layout.preferredWidth: Math.ceil(cpuSize.advanceWidth); horizontalAlignment: Text.AlignRight; text: entry.modelData.cpu+"%"; font: Orla.fonts.label }
@@ -137,9 +138,9 @@ Item {
                         Layout.preferredWidth: 40; Layout.preferredHeight: 40
                         enabled: entry.modelData.allowed
                         opacity: enabled ? 1 : Orla.disabledOpacity
-                        Accessible.description: Math.round(entry.modelData.mib) + " MiB, CPU " + entry.modelData.cpu + " por cento. "
-                            + (enabled ? "Pede confirmação antes de encerrar" : "Encerramento indisponível")
-                        Accessible.name: "Encerrar "+entry.modelData.name+" PID "+entry.modelData.pid
+                        Accessible.description: Math.round(entry.modelData.mib) + " MiB, CPU " + entry.modelData.cpu + Ki.KI18n.i18nd("orla", " percent. ")
+                            + (enabled ? Ki.KI18n.i18nd("orla", "Asks for confirmation before ending") : Ki.KI18n.i18nd("orla", "Cannot end this process"))
+                        Accessible.name: Ki.KI18n.i18nd("orla", "End ")+entry.modelData.name+" PID "+entry.modelData.pid
                         background: OrlaSurface { keyboardFocus: endButton.visualFocus; radius: Orla.cornerRadius; color: endButton.enabled && (endButton.hovered || endButton.down) ? Orla.danger : "transparent"; Behavior on color { ColorAnimation { duration: Orla.quick; easing.type: Easing.OutCubic } } }
                         contentItem: Item { Glyph { anchors.centerIn: parent; kind: "close" } }
                         onPressedChanged: root.holding=pressed
@@ -156,18 +157,18 @@ Item {
         Keys.onEscapePressed: if (!root.stopping) root.pending = null
         OrlaNotice {
             Layout.fillWidth: true; fonts: Orla.fonts; kind: root.stopping ? OrlaNotice.Loading : OrlaNotice.Warning
-            title: root.stopping ? "Solicitando encerramento…" : "Encerrar "+(root.pending?.name ?? "")+"?"
-            detail: "PID "+(root.pending?.pid ?? "")+" · Alterações não salvas podem ser perdidas."
+            title: root.stopping ? Ki.KI18n.i18nd("orla", "Requesting termination…") : Ki.KI18n.i18nd("orla", "End %1?", root.pending?.name ?? "")
+            detail: "PID "+(root.pending?.pid ?? "")+Ki.KI18n.i18nd("orla", " · Unsaved changes may be lost.")
         }
         RowLayout {
             spacing: 8
             OrlaAction {
                 KeyNavigation.tab: accept
                 KeyNavigation.backtab: accept
-                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; text: "Cancelar"; onVisibleChanged: if (visible) forceActiveFocus(Qt.TabFocusReason); enabled: !root.stopping; onClicked: root.pending=null }
+                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; text: Ki.KI18n.i18nd("orla", "Cancel"); onVisibleChanged: if (visible) forceActiveFocus(Qt.TabFocusReason); enabled: !root.stopping; onClicked: root.pending=null }
             OrlaAction {
                 id: accept
-                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; emphasis: true; text: root.stopping ? "Solicitando…" : "Encerrar"; enabled: !root.stopping; onClicked: root.confirm() }
+                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; emphasis: true; text: root.stopping ? Ki.KI18n.i18nd("orla", "Requesting…") : Ki.KI18n.i18nd("orla", "End"); enabled: !root.stopping; onClicked: root.confirm() }
         }
     }
 }

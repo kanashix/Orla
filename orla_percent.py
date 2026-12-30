@@ -1,6 +1,9 @@
 """Use Orla's displayed value instead of Orca's relative slider percentage."""
 
+import gettext
+import os
 import re
+from pathlib import Path
 from decimal import Decimal, ROUND_HALF_UP
 
 import gi
@@ -12,6 +15,11 @@ from orca.ax_object import AXObject
 from orca.ax_utilities_application import AXUtilitiesApplication
 from orca.extension import Extension, SpeechOutputResult
 
+
+_data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+_catalog = gettext.translation("orla", localedir=_data / "locale", fallback=True)
+_catalog.add_fallback(gettext.translation("orla", fallback=True))
+_ = _catalog.gettext
 
 _CONTROLS = (".OrlaPercent", ".OrlaPlayback")
 _NUMBER = r"[0-9]+(?:[.,][0-9]+)?"
@@ -26,8 +34,8 @@ _VALUE = re.compile(rf"(?<!\S)({_NUMBER})(?: (?:{_PERCENT}))?\s*$")
 
 class OrlaPercent(Extension):
     GROUP_LABEL = "Orla"
-    DESCRIPTION = "Lê os valores exibidos nos controles de volume, brilho, opacidade e reprodução."
-    VERSION = "1.0"
+    DESCRIPTION = _("Reads the values shown for volume, brightness, opacity and playback.")
+    VERSION = "1.1"
 
     _last = None
 
@@ -53,13 +61,13 @@ class OrlaPercent(Extension):
         match = _VALUE.search(output.text)
         if not match:
             return None
-        if path.endswith(".OrlaPercent") and (displayed == "Em porcentagem" or
-                                               (displayed == "Mudo" and match.start() == 0)):
+        if path.endswith(".OrlaPercent") and (displayed == _("Percentage") or
+                                               (displayed == _("Muted") and match.start() == 0)):
             # Qt's Math.round rounds positive ties up, unlike Python's round.
             raw = Decimal(match[1].replace(",", "."))
-            value = f"{raw.to_integral_value(rounding=ROUND_HALF_UP)} por cento"
-            if displayed == "Mudo":
-                value = "Mudo, " + value
+            value = str(raw.to_integral_value(rounding=ROUND_HALF_UP)) + _(" percent")
+            if displayed == _("Muted"):
+                value = displayed + ", " + value
         else:
             value = displayed
         self._last = (obj, displayed)

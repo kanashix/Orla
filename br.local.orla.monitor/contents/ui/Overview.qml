@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -29,11 +30,11 @@ ColumnLayout {
         Layout.fillHeight: true
         AbstractButton {
             id: badge
-            OrlaTip { mainText: badge.checked ? "Mostrar CPU" : "Mostrar GPU" }
+            OrlaTip { mainText: badge.checked ? Ki.KI18n.i18nd("orla", "Show CPU") : Ki.KI18n.i18nd("orla", "Show GPU") }
             ButtonMotion { control: badge; duration: Orla.quick }
             checkable: true
             Accessible.checkable: true
-            Accessible.description: checked ? "Mostrar processador" : "Mostrar placa de vídeo"
+            Accessible.description: checked ? Ki.KI18n.i18nd("orla", "Show processor") : Ki.KI18n.i18nd("orla", "Show graphics card")
             Accessible.checked: badge.checked
             readonly property color ink: checked ? Orla.inverse : Orla.ink
             Layout.preferredWidth: 38
@@ -73,12 +74,12 @@ ColumnLayout {
             Layout.preferredWidth: 58
             Layout.horizontalStretchFactor: 58
             Repeater {
-                model: ["RAM","Swap","Disco","Temp."]
+                model: ["RAM",Ki.KI18n.i18nd("orla", "Swap"),Ki.KI18n.i18nd("orla", "Disk"),"Temp."]
                 Tile {
                     id: metric
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: ["Memória RAM", "Memória de troca", "Disco", "Temperatura da CPU"][index] + ", " +
-                                     (level == null ? "sem leitura" : Math.round(level) + (index === 3 ? " graus Celsius" : " por cento"))
+                    Accessible.name: [Ki.KI18n.i18nd("orla", "Memory"), Ki.KI18n.i18nd("orla", "Swap memory"), Ki.KI18n.i18nd("orla", "Disk"), Ki.KI18n.i18nd("orla", "CPU temperature")][index] + ", " +
+                                     (level == null ? Ki.KI18n.i18nd("orla", "no reading") : Math.round(level) + (index === 3 ? Ki.KI18n.i18nd("orla", " degrees Celsius") : Ki.KI18n.i18nd("orla", " percent")))
                     Accessible.description: view.readings.details[index] || ""
                     required property int index
                     required property string modelData
@@ -122,7 +123,7 @@ ColumnLayout {
         Layout.preferredHeight: view.width>=440 ? 76 : 64
         Layout.maximumHeight: Layout.preferredHeight
         Repeater {
-            model: ["Ligado há","Download","Upload"]
+            model: [Ki.KI18n.i18nd("orla", "Uptime"),Ki.KI18n.i18nd("orla", "Download"),Ki.KI18n.i18nd("orla", "Upload")]
             Tile {
                 id: stat
                 Accessible.role: Accessible.StaticText

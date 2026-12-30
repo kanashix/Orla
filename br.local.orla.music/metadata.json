@@ -3,10 +3,20 @@
     "KPlugin": {
         "Id": "br.local.orla.music",
         "Name": "Orla · Player",
-        "Description": "Widget de player com fundo desfocado",
+        "Name[pt]": "Orla · Player",
+        "Name[pt_BR]": "Orla · Player",
+        "Name[es]": "Orla · Reproductor",
+        "Name[fr]": "Orla · Lecteur",
+        "Name[de]": "Orla · Player",
+        "Description": "Media player with a blurred background",
+        "Description[pt]": "Widget de player com fundo desfocado",
+        "Description[pt_BR]": "Widget de player com fundo desfocado",
+        "Description[es]": "Reproductor multimedia con fondo desenfocado",
+        "Description[fr]": "Lecteur multimédia sur fond flouté",
+        "Description[de]": "Medienspieler mit unscharfem Hintergrund",
         "Icon": "multimedia-player",
         "Category": "Multimedia",
-        "Version": "4.2.35"
+        "Version": "4.2.36"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

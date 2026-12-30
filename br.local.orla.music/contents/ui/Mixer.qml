@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Controls
 import org.kde.plasma.private.volume as Volume
@@ -58,8 +59,8 @@ Item {
             value: row.ratio * 100
             stepSize: 1
             enabled: !!row.audioObject && row.audioObject.volumeWritable
-            Accessible.name: row.isMain ? "Volume geral" : "Volume de " + row.label
-            Accessible.description: !row.audioObject ? "Indisponível" : row.audioObject.muted ? "Mudo" : "Em porcentagem"
+            Accessible.name: row.isMain ? Ki.KI18n.i18nd("orla", "Master volume") : Ki.KI18n.i18nd("orla", "Volume of ") + row.label
+            Accessible.description: !row.audioObject ? Ki.KI18n.i18nd("orla", "Unavailable") : row.audioObject.muted ? Ki.KI18n.i18nd("orla", "Muted") : Ki.KI18n.i18nd("orla", "Percentage")
             background: Item {}
             handle: null
             onMoved: if (row.audioObject) row.audioObject.volume = Math.round(value * Volume.PulseAudio.NormalVolume / 100)
@@ -87,7 +88,7 @@ Item {
                 readonly property bool muted: !!row.audioObject?.muted
                 Accessible.checkable: true
                 Accessible.checked: muted
-                text: row.audioObject?.muted ? "Ativar som de " + row.label : "Silenciar " + row.label
+                text: row.audioObject?.muted ? Ki.KI18n.i18nd("orla", "Unmute ") + row.label : Ki.KI18n.i18nd("orla", "Mute ") + row.label
                 Accessible.name: text
                 background: OrlaSurface {
                     radius: Orla.cornerRadius
@@ -120,7 +121,7 @@ Item {
                 id: percent
                 opacity: slider.enabled ? 1 : Orla.disabledOpacity
                 anchors.verticalCenter: parent.verticalCenter
-                text: row.audioObject ? (row.audioObject.muted && !slider.pressed ? "Mudo" : Math.round(slider.value) + "%") : "—"
+                text: row.audioObject ? (row.audioObject.muted && !slider.pressed ? Ki.KI18n.i18nd("orla", "Muted") : Math.round(slider.value) + "%") : "—"
                 color: Orla.ink
                 font: Orla.fonts.label
             }
@@ -144,7 +145,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                label: "Todos"
+                label: Ki.KI18n.i18nd("orla", "All")
                 isMain: true
                 audioObject: Volume.Server.defaultSink
             }
@@ -154,7 +155,7 @@ Item {
             streamIndex: index
             required property var model
             width: list.rowWidth
-            label: model.Client?.name && model.Client.name !== "pipewire-media-session" ? model.Client.name : model.Name || "Aplicativo"
+            label: model.Client?.name && model.Client.name !== "pipewire-media-session" ? model.Client.name : model.Name || Ki.KI18n.i18nd("orla", "Application")
             audioObject: model.PulseObject
         }
         footer: OrlaNotice {
@@ -163,7 +164,7 @@ Item {
             visible: list.count === 0
             fonts: Orla.fonts
             kind: OrlaNotice.Empty
-            title: "Nenhum aplicativo reproduzindo áudio"
+            title: Ki.KI18n.i18nd("orla", "No apps are playing audio")
         }
     }
 }

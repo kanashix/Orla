@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -34,12 +35,12 @@ Item {
             Layout.fillWidth: true
             spacing: Orla.gap
             Accessible.role: Accessible.PageTabList
-            Accessible.name: "Música"
-            Accessible.description: "Ctrl+Tab para mudar de seção. Tab para acessar os controles."
+            Accessible.name: Ki.KI18n.i18nd("orla", "Music")
+            Accessible.description: Ki.KI18n.i18nd("orla", "Ctrl+Tab to switch sections. Tab to reach controls.")
             OrlaSections {
                 id: tabs
                 current: root.page
-                model: ["Player","Letras","Apps","Fontes"]
+                model: [Ki.KI18n.i18nd("orla", "Player"),Ki.KI18n.i18nd("orla", "Lyrics"),Ki.KI18n.i18nd("orla", "Apps"),Ki.KI18n.i18nd("orla", "Sources")]
                 Key {
                     activeFocusOnTab: activeFocus || active
                     required property int index
@@ -87,8 +88,8 @@ Item {
                         Layout.fillWidth: true
                         spacing: 4
                         Accessible.role: Accessible.StaticText
-                        Accessible.name: [root.p?.track || "Sem título", root.p?.artist, root.p?.album,
-                                          root.p?.identity, root.playing ? "Em reprodução" : "Pausado"].filter(Boolean).join(", ")
+                        Accessible.name: [root.p?.track || Ki.KI18n.i18nd("orla", "Untitled"), root.p?.artist, root.p?.album,
+                                          root.p?.identity, root.playing ? Ki.KI18n.i18nd("orla", "Playing") : Ki.KI18n.i18nd("orla", "Paused")].filter(Boolean).join(", ")
                         OrlaSurface {
                             implicitHeight: 28
                             implicitWidth: Math.min(root.width*.49,sourceName.implicitWidth+48)
@@ -99,11 +100,11 @@ Item {
                                 anchors.left: parent.left; anchors.leftMargin: 32
                                 anchors.right: parent.right; anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: root.p?.identity || "Player"; color: Orla.ink; font: Orla.fonts.caption; elide: Text.ElideRight; textFormat: Text.PlainText
+                                text: root.p?.identity || Ki.KI18n.i18nd("orla", "Player"); color: Orla.ink; font: Orla.fonts.caption; elide: Text.ElideRight; textFormat: Text.PlainText
                             }
                         }
-                        LabelText { text: root.p?.track || (root.p ? "Sem título" : "Nada tocando"); font: Orla.fonts.title; maximumLineCount: 2; wrapMode: Text.Wrap }
-                        LabelText { text: root.p?.artist || (root.p ? (root.playing ? "Em reprodução" : "Pausado") : "Inicie uma mídia"); color: Orla.secondary; font: Orla.fonts.label }
+                        LabelText { text: root.p?.track || (root.p ? Ki.KI18n.i18nd("orla", "Untitled") : Ki.KI18n.i18nd("orla", "Nothing playing")); font: Orla.fonts.title; maximumLineCount: 2; wrapMode: Text.Wrap }
+                        LabelText { text: root.p?.artist || (root.p ? (root.playing ? Ki.KI18n.i18nd("orla", "Playing") : Ki.KI18n.i18nd("orla", "Paused")) : Ki.KI18n.i18nd("orla", "Start playback")); color: Orla.secondary; font: Orla.fonts.label }
                         LabelText { text: root.p?.album || ""; visible: !!text; color: Orla.secondary; font: Orla.fonts.caption }
                     }
                 }
@@ -128,8 +129,8 @@ Item {
                     padding: 0
                     Layout.fillWidth: true
                     implicitHeight: 32
-                    Accessible.name: "Posição da reprodução"
-                    Accessible.description: root.p?.length > 0 ? root.stamp(value) + " de " + root.stamp(to) : "Duração indisponível"
+                    Accessible.name: Ki.KI18n.i18nd("orla", "Playback position")
+                    Accessible.description: root.p?.length > 0 ? root.stamp(value) + Ki.KI18n.i18nd("orla", " of ") + root.stamp(to) : Ki.KI18n.i18nd("orla", "Duration unavailable")
                     from: 0
                     to: (root.p?.length > 0) ? Math.max(1, root.p.length/1000000) : 1
                     value: root.position
@@ -163,7 +164,7 @@ Item {
                         Layout.preferredHeight: Math.min(root.width*.15,64)
                     }
                     Transport {
-                        glyph: "shuffle"; text: "Aleatório"
+                        glyph: "shuffle"; text: Ki.KI18n.i18nd("orla", "Shuffle")
                         Accessible.role: Accessible.Switch
                         checked: active
                         Accessible.checkable: true
@@ -172,21 +173,21 @@ Item {
                         enabled: !!root.p && root.p.shuffle !== Mpris.ShuffleStatus.Unknown
                         onClicked: root.p.shuffle=active ? Mpris.ShuffleStatus.Off : Mpris.ShuffleStatus.On
                     }
-                    Transport { glyph: "previous"; text: "Anterior"; enabled: !!root.p?.canGoPrevious; onClicked: root.p.Previous() }
+                    Transport { glyph: "previous"; text: Ki.KI18n.i18nd("orla", "Previous"); enabled: !!root.p?.canGoPrevious; onClicked: root.p.Previous() }
                     Transport {
                         Layout.fillWidth: true
                         active: true; glyph: root.playing ? "pause" : "play"
-                        text: root.playing ? "Pausar" : "Reproduzir"
+                        text: root.playing ? Ki.KI18n.i18nd("orla", "Pause") : Ki.KI18n.i18nd("orla", "Play")
                         enabled: root.playing ? !!root.p?.canPause : !!root.p?.canPlay
                         onClicked: root.p.PlayPause()
                     }
-                    Transport { glyph: "next"; text: "Próxima"; enabled: !!root.p?.canGoNext; onClicked: root.p.Next() }
+                    Transport { glyph: "next"; text: Ki.KI18n.i18nd("orla", "Next"); enabled: !!root.p?.canGoNext; onClicked: root.p.Next() }
                     Transport {
                         Accessible.checkable: true
                         checked: active
                         Accessible.checked: checked
                         glyph: root.p?.loopStatus === Mpris.LoopStatus.Track ? "once" : "repeat"
-                        text: !active ? "Repetição desativada" : glyph === "once" ? "Repetir faixa" : "Repetir lista"
+                        text: !active ? Ki.KI18n.i18nd("orla", "Repeat off") : glyph === "once" ? Ki.KI18n.i18nd("orla", "Repeat track") : Ki.KI18n.i18nd("orla", "Repeat playlist")
                         active: enabled && root.p.loopStatus !== Mpris.LoopStatus.None
                         enabled: !!root.p && root.p.loopStatus !== Mpris.LoopStatus.Unknown
                         onClicked: root.p.loopStatus = !active ? Mpris.LoopStatus.Playlist : glyph==="once" ? Mpris.LoopStatus.None : Mpris.LoopStatus.Track
@@ -198,7 +199,7 @@ Item {
             ListView {
                 id: players
                 Accessible.role: Accessible.List
-                Accessible.name: "Reprodutores disponíveis"
+                Accessible.name: Ki.KI18n.i18nd("orla", "Available players")
                 boundsBehavior: Flickable.StopAtBounds
                 readonly property real rowWidth: width - sourceBar.gutter
                 ScrollBar.vertical: OrlaScrollBar { id: sourceBar }
@@ -217,7 +218,7 @@ Item {
                     width: players.rowWidth
                     height: background.implicitHeight
                     padding: 0
-                    text: index===0 ? "Automático" : model.display || model.identity || "Reprodutor " + (index+1)
+                    text: index===0 ? Ki.KI18n.i18nd("orla", "Automatic") : model.display || model.identity || Ki.KI18n.i18nd("orla", "Player ") + (index+1)
                     readonly property bool chosen: root.sources.currentIndex === index
                     Accessible.role: Accessible.RadioButton
                     Accessible.checkable: true
@@ -235,7 +236,7 @@ Item {
                             id: stateLabel
                             anchors.right: mark.left; anchors.rightMargin: Orla.gap
                             anchors.verticalCenter: parent.verticalCenter
-                            text: playerChoice.chosen ? "Em uso" : ""
+                            text: playerChoice.chosen ? Ki.KI18n.i18nd("orla", "In use") : ""
                             font: Orla.fonts.caption; color: sourceRow.secondary
                         }
                         OrlaCheck {
@@ -255,14 +256,14 @@ Item {
                     }
                     onClicked: { root.sources.currentIndex=index; root.page=0 }
                 }
-                OrlaNotice { anchors.centerIn: parent; width: parent.width; fonts: Orla.fonts; kind: OrlaNotice.Empty; visible: players.count===0; title: "Nenhum reprodutor disponível" }
+                OrlaNotice { anchors.centerIn: parent; width: parent.width; fonts: Orla.fonts; kind: OrlaNotice.Empty; visible: players.count===0; title: Ki.KI18n.i18nd("orla", "No players available") }
             }
             Item {
                 OrlaNotice {
                     anchors.centerIn: parent; width: parent.width
                     fonts: Orla.fonts; kind: OrlaNotice.Empty
-                    title: "Nada tocando"
-                    detail: "Inicie uma música ou um vídeo para controlar a reprodução."
+                    title: Ki.KI18n.i18nd("orla", "Nothing playing")
+                    detail: Ki.KI18n.i18nd("orla", "Play music or a video to control playback.")
                 }
             }
         }

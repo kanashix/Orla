@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -16,7 +17,7 @@ ColumnLayout {
             OrlaTip { mainText: todayButton.Accessible.name }
             ButtonMotion { control: todayButton; duration: Orla.quick }
             Layout.preferredWidth: 64; Layout.preferredHeight: 64
-            Accessible.name: "Voltar para hoje"
+            Accessible.name: Ki.KI18n.i18nd("orla", "Go to today")
             onClicked: calendar.resetToday()
             background: Badge { keyboardFocus: todayButton.visualFocus; fill: todayButton.hovered || todayButton.down ? Orla.hover : Orla.tile; Behavior on fill { ColorAnimation { duration: Orla.quick; easing.type: Easing.OutCubic } } }
             contentItem: Text {
@@ -35,7 +36,7 @@ ColumnLayout {
             }
             Text {
                 Layout.fillWidth: true
-                text: Dates.cap(calendar.selected.toLocaleDateString(calendar.locale,"dddd"))+" · semana "+Dates.week(calendar.selected)
+                text: Ki.KI18n.i18nd("orla", "%1 · week %2", Dates.cap(calendar.selected.toLocaleDateString(calendar.locale,"dddd")), Dates.week(calendar.selected))
                 font: Orla.fonts.caption; color: Orla.secondary; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
             }
         }
@@ -45,7 +46,7 @@ ColumnLayout {
         columns: 7; rowSpacing: 0; columnSpacing: 4
         Layout.fillHeight: true
         Repeater {
-            model: ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"]
+            model: Array.from({length:7}, (_, i) => Dates.cap(calendar.locale.dayName((calendar.locale.firstDayOfWeek + i) % 7, Locale.ShortFormat)))
             Text {
                 required property string modelData
                 Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 28
@@ -65,14 +66,14 @@ ColumnLayout {
                 }
                 ButtonMotion { control: cell; duration: Orla.quick }
                 required property int index
-                readonly property date day: Dates.date(calendar.year,calendar.month,1+index-Dates.offset(calendar.year,calendar.month))
+                readonly property date day: Dates.date(calendar.year,calendar.month,1+index-Dates.offset(calendar.year,calendar.month,calendar.locale.firstDayOfWeek))
                 readonly property bool chosen: Dates.serial(day)===Dates.serial(calendar.selected)
                 readonly property bool current: Dates.serial(day)===Dates.serial(calendar.today)
                 readonly property string eventName: calendar.holidays.filter(e=>e.serial===Dates.serial(day)).map(e=>e.name).join(" · ")
                 Layout.fillHeight: true; Layout.fillWidth: true
                 Layout.preferredHeight: 1; Layout.preferredWidth: 1
-                readonly property string fullDate: day.toLocaleDateString(calendar.locale, "dddd, d 'de' MMMM 'de' yyyy")
-                Accessible.name: [fullDate, current ? "Hoje" : "", eventName].filter(Boolean).join(", ")
+                readonly property string fullDate: day.toLocaleDateString(calendar.locale, Locale.LongFormat)
+                Accessible.name: [fullDate, current ? Ki.KI18n.i18nd("orla", "Today") : "", eventName].filter(Boolean).join(", ")
                 Accessible.selectable: true
                 activeFocusOnTab: activeFocus || (!cells.cursor && chosen)
                 onActiveFocusChanged: {
@@ -88,7 +89,7 @@ ColumnLayout {
                     cells.itemAt(index + delta)?.forceActiveFocus(Qt.TabFocusReason)
                 }
                 Accessible.selected: chosen
-                Accessible.description: chosen ? "Data selecionada" : ""
+                Accessible.description: chosen ? Ki.KI18n.i18nd("orla", "Selected date") : ""
                 onClicked: calendar.choose(day)
                 background: Item {
                     OrlaSurface {

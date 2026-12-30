@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -14,7 +15,7 @@ Item {
     property bool editing: false
     property bool failed: false
     readonly property bool loading: fetch.running || !!request
-    property string status: "Inicie uma música para acompanhar a letra."
+    property string status: Ki.KI18n.i18nd("orla", "Play a song to see its lyrics.")
     property string request: ""
     property int generation: 0
     function load() {
@@ -25,10 +26,10 @@ Item {
         editing=false
         if (!trackKey || !JSON.parse(trackKey)[1]) {
             fetch.stop()
-            status="Inicie uma música para acompanhar a letra."
+            status=Ki.KI18n.i18nd("orla", "Play a song to see its lyrics.")
             return
         }
-        status="Buscando letra…"
+        status=Ki.KI18n.i18nd("orla", "Looking for lyrics…")
         fetch.restart()
     }
     Timer {
@@ -59,12 +60,12 @@ Item {
                     words.editing=false
                 }
                 words.failed=result.state==="error"
-                words.status=result.state==="instrumental" ? "Faixa instrumental" :
-                    result.state==="error" ? "Não foi possível buscar a letra." : "Letra indisponível para esta faixa."
+                words.status=result.state==="instrumental" ? Ki.KI18n.i18nd("orla", "Instrumental track") :
+                    result.state==="error" ? Ki.KI18n.i18nd("orla", "Could not fetch lyrics.") : Ki.KI18n.i18nd("orla", "No lyrics available for this track.")
             } catch (error) {
                 console.warn("Orla Player",error)
                 words.failed=true
-                words.status="Não foi possível carregar a letra."
+                words.status=Ki.KI18n.i18nd("orla", "Could not load lyrics.")
             }
         }
     }
@@ -106,8 +107,8 @@ Item {
         anchors.fill: parent
         spacing: 8
         visible: words.editing
-        Text { font: Orla.fonts.title; text: "Letra desta faixa"; color: Orla.ink }
-        Text { font: Orla.fonts.body; text: "Cole a letra ou use LRC para sincronizar. Válida até trocar de faixa."; Layout.fillWidth: true; wrapMode: Text.Wrap; color: Orla.ink }
+        Text { font: Orla.fonts.title; text: Ki.KI18n.i18nd("orla", "Lyrics for this track"); color: Orla.ink }
+        Text { font: Orla.fonts.body; text: Ki.KI18n.i18nd("orla", "Paste lyrics or use LRC to sync. Kept until the track changes."); Layout.fillWidth: true; wrapMode: Text.Wrap; color: Orla.ink }
         ScrollView {
             id: editorView
             ScrollBar.vertical: OrlaScrollBar {
@@ -133,7 +134,7 @@ Item {
                     nextItemInFocusChain(!back).forceActiveFocus(back ? Qt.BacktabFocusReason : Qt.TabFocusReason)
                     event.accepted = true
                 }
-                Accessible.name: "Letra desta faixa"
+                Accessible.name: Ki.KI18n.i18nd("orla", "Lyrics for this track")
                 padding: Orla.inset
                 hoverEnabled: true
                 selectByMouse: true
@@ -145,16 +146,16 @@ Item {
                 wrapMode: TextEdit.Wrap
                 color: Orla.ink
                 textFormat: TextEdit.PlainText
-                placeholderText: "[00:05.00] Primeira linha"
+                placeholderText: Ki.KI18n.i18nd("orla", "[00:05.00] First line")
                 placeholderTextColor: Orla.secondary
                 background: OrlaField { hovered: editor.hovered; keyboardFocus: editor.activeFocus }
             }
         }
         RowLayout {
             OrlaAction {
-                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; text: "Cancelar"; onClicked: { words.editing=false; if(!words.lines.length) words.load() } }
+                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; text: Ki.KI18n.i18nd("orla", "Cancel"); onClicked: { words.editing=false; if(!words.lines.length) words.load() } }
             OrlaAction {
-                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; text: "Mostrar letra"; enabled: /\S/.test(editor.text.replace(/\[[^\]]+\]/g,"")); onClicked: words.apply() }
+                Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: Orla.tabSize; text: Ki.KI18n.i18nd("orla", "Show lyrics"); enabled: /\S/.test(editor.text.replace(/\[[^\]]+\]/g,"")); onClicked: words.apply() }
         }
     }
     ColumnLayout {
@@ -172,9 +173,9 @@ Item {
             spacing: 8
             visible: !words.loading && !!words.trackKey && !!JSON.parse(words.trackKey)[1]
             OrlaAction {
-                Layout.preferredHeight: Orla.tabSize; text: "Tentar novamente"; onClicked: words.load() }
+                Layout.preferredHeight: Orla.tabSize; text: Ki.KI18n.i18nd("orla", "Try again"); onClicked: words.load() }
             OrlaAction {
-                Layout.preferredHeight: Orla.tabSize; text: "Inserir letra"; onClicked: { words.editing=true; editor.forceActiveFocus() } }
+                Layout.preferredHeight: Orla.tabSize; text: Ki.KI18n.i18nd("orla", "Enter lyrics"); onClicked: { words.editing=true; editor.forceActiveFocus() } }
         }
     }
     OrlaSurface {
@@ -195,7 +196,7 @@ Item {
         interactive: !timed
         activeFocusOnTab: !timed && contentHeight > height
         Accessible.role: Accessible.List
-        Accessible.name: "Letra da música"
+        Accessible.name: Ki.KI18n.i18nd("orla", "Song lyrics")
         keyNavigationEnabled: false
         Keys.onUpPressed: contentY = Math.max(originY, contentY - 48)
         Keys.onDownPressed: contentY = Math.min(originY + Math.max(0, contentHeight - height), contentY + 48)

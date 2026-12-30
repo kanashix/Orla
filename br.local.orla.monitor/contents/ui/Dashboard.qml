@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -12,13 +13,13 @@ ColumnLayout {
     spacing: Orla.inset
     RowLayout {
         Accessible.role: Accessible.PageTabList
-        Accessible.name: "Monitor do sistema"
-        Accessible.description: "Ctrl+Tab para mudar de seção. Tab para acessar os controles."
+        Accessible.name: Ki.KI18n.i18nd("orla", "System monitor")
+        Accessible.description: Ki.KI18n.i18nd("orla", "Ctrl+Tab to switch sections. Tab to reach controls.")
         spacing: Orla.gap
         OrlaSections {
             id: tabs
             current: dashboard.page
-            model: ["Agora","Gráficos","Processos"]
+            model: [Ki.KI18n.i18nd("orla", "Now"),Ki.KI18n.i18nd("orla", "Charts"),Ki.KI18n.i18nd("orla", "Processes")]
             Button {
                 activeFocusOnTab: activeFocus || selected
                 id: tab
@@ -75,7 +76,7 @@ ColumnLayout {
             OrlaNotice {
                 anchors.centerIn: parent; width: parent.width; fonts: Orla.fonts
                 kind: firstRead.running ? OrlaNotice.Loading : OrlaNotice.Empty
-                title: firstRead.running ? "Lendo sensores…" : "Nenhuma leitura disponível"
+                title: firstRead.running ? Ki.KI18n.i18nd("orla", "Reading sensors…") : Ki.KI18n.i18nd("orla", "No readings available")
             }
         }
     }

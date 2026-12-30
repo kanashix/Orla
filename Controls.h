@@ -1,4 +1,5 @@
 #pragma once
+#include <KLocalizedString>
 #include "DdcTarget.h"
 
 #include <QDBusArgument>
@@ -49,15 +50,15 @@ public:
 
     Q_INVOKABLE void systemSettings() {
         if (!QProcess::startDetached("systemsettings",QStringList{}))
-            emit error(tr("Não foi possível abrir as Configurações do Sistema."));
+            emit error(i18nd("orla", "Could not open System Settings."));
     }
 
     Q_INVOKABLE QString uptime() const {
         QFile file("/proc/uptime");
-        if (!file.open(QIODevice::ReadOnly)) return "Desktop";
+        if (!file.open(QIODevice::ReadOnly)) return i18nd("orla", "Desktop");
         int minutes=file.readAll().split(' ').first().toDouble()/60;
-        QString up = minutes>=1440 ? QString("Ligado há %1 d e %2 h").arg(minutes/1440).arg(minutes/60%24)
-                   : QString("Ligado há %1 h e %2 min").arg(minutes/60).arg(minutes%60);
+        QString up = minutes>=1440 ? i18nd("orla", "Up for %1 d and %2 h", minutes/1440, minutes/60%24)
+                   : i18nd("orla", "Up for %1 h and %2 min", minutes/60, minutes%60);
         return up;
     }
     Q_INVOKABLE void blur(QWindow *popup) {
@@ -131,7 +132,7 @@ public:
             invoke(key, session(), "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown",
                    key == "reboot" ? "logoutAndReboot" : "logoutAndShutdown", {});
         } else {
-            emit error(tr("Este controle está indisponível."));
+            emit error(i18nd("orla", "This control is unavailable."));
         }
     }
 
@@ -240,7 +241,7 @@ private:
     void finish(const QString &key, bool ok)
     {
         busy_.remove(key);
-        if (!ok) emit error(tr("Não foi possível aplicar o controle."));
+        if (!ok) emit error(i18nd("orla", "Could not apply this setting."));
         if (deferred_.contains(key)) act(key, deferred_.take(key));
         refresh();
     }
@@ -268,7 +269,7 @@ private:
         // PowerDevil ties this cookie to the connection, including while the window is hidden.
         const bool enable = !inhibitCookie_.isValid();
         call(session(), service, path, service, enable ? "Inhibit" : "UnInhibit",
-             enable ? QVariantList{"Orla", tr("Manter a sessão acordada")} : QVariantList{inhibitCookie_},
+             enable ? QVariantList{"Orla", i18nd("orla", "Keep the session awake")} : QVariantList{inhibitCookie_},
              [this, key, enable](const QDBusMessage &reply) {
             const bool ok = succeeded(reply) && (!enable || result(reply).isValid());
             if (ok) {

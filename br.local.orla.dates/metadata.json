@@ -2,11 +2,21 @@
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
         "Id": "br.local.orla.dates",
-        "Name": "Orla · Calendário",
-        "Description": "Mês, feriados e ano",
+        "Name": "Orla · Calendar",
+        "Name[pt]": "Orla · Calendário",
+        "Name[pt_BR]": "Orla · Calendário",
+        "Name[es]": "Orla · Calendario",
+        "Name[fr]": "Orla · Calendrier",
+        "Name[de]": "Orla · Kalender",
+        "Description": "Month, holidays and year",
+        "Description[pt]": "Mês, feriados e ano",
+        "Description[pt_BR]": "Mês, feriados e ano",
+        "Description[es]": "Mes, festivos y año",
+        "Description[fr]": "Mois, fêtes et année",
+        "Description[de]": "Monat, Feiertage und Jahr",
         "Icon": "view-calendar",
         "Category": "Date and Time",
-        "Version": "4.2.28"
+        "Version": "4.2.29"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

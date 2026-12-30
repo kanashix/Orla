@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -45,10 +46,10 @@ ColumnLayout {
                 }
                 Accessible.selectable: true
                 Accessible.selected: chosen
-                Accessible.description: chosen ? "Mês selecionado" : ""
+                Accessible.description: chosen ? Ki.KI18n.i18nd("orla", "Selected month") : ""
                 readonly property bool current: yearPage.calendar.today.getFullYear()===yearPage.calendar.year && yearPage.calendar.today.getMonth()===index
                 readonly property string title: Dates.cap(Dates.date(yearPage.calendar.year,index,1).toLocaleDateString(yearPage.calendar.locale,"MMMM"))
-                Accessible.name: title+" "+yearPage.calendar.year + (current ? ", mês atual" : "")
+                Accessible.name: title+" "+yearPage.calendar.year + (current ? Ki.KI18n.i18nd("orla", ", current month") : "")
                 Layout.fillWidth: true; Layout.fillHeight: true
                 Layout.preferredWidth: 1; Layout.preferredHeight: 1
                 onClicked: yearPage.calendar.choose(Dates.shift(yearPage.calendar.selected,index-yearPage.calendar.month))
@@ -79,7 +80,7 @@ ColumnLayout {
                             if (width <= 0 || height <= 0) return
                             const c=getContext("2d")
                             c.reset()
-                            const start=Dates.offset(year,card.index)
+                            const start=Dates.offset(year,card.index,yearPage.calendar.locale.firstDayOfWeek)
                             const count=Dates.date(year,card.index+1,0).getDate()
                             const r=Math.min(2.1,height/20)
                             for(let d=1;d<=count;d++) {

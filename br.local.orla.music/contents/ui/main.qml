@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import org.kde.ki18n as Ki
 import "style"
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,13 +12,13 @@ PlasmoidItem {
     id: applet
     readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property var player: mprisModel.activePlayer
-    readonly property string song: [player?.artist,player?.track].filter(Boolean).join(" - ") || "No Media"
+    readonly property string song: [player?.artist,player?.track].filter(Boolean).join(" - ") || Ki.KI18n.i18nd("orla", "No Media")
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
     readonly property bool panelMode: inPanel
     Plasmoid.onActivated: if (panelMode) popup.activateByKey()
     toolTipMainText: song
-    toolTipSubText: player?.identity || "Abrir player"
+    toolTipSubText: player?.identity || Ki.KI18n.i18nd("orla", "Open player")
     toolTipTextFormat: Text.PlainText
     Sources { id: mprisModel }
     fullRepresentation: applet.panelMode ? trigger : card
@@ -72,9 +73,9 @@ PlasmoidItem {
                 ButtonMotion { control: click; duration: Orla.quick; surface: musicTile }
                 anchors.fill: parent
                 hoverEnabled: true
-                Accessible.name: applet.player ? "Música, " + applet.song : "Música, nada tocando"
+                Accessible.name: applet.player ? Ki.KI18n.i18nd("orla", "Music, ") + applet.song : Ki.KI18n.i18nd("orla", "Music, nothing playing")
                 Accessible.expandable: true
-                Accessible.description: "Enter ou Espaço para abrir. Setas para mudar de widget."
+                Accessible.description: Ki.KI18n.i18nd("orla", "Press Enter or Space to open. Use the arrow keys to switch widgets.")
                 Accessible.expanded: popup.visible
                 onClicked: popup.toggle()
             }
@@ -82,7 +83,7 @@ PlasmoidItem {
     }
     OrlaPopup {
         id: popup
-        title: "Orla · Música"
+        title: Ki.KI18n.i18nd("orla", "Orla · Music")
         motionDuration: Orla.duration
         themeBase: Orla.base
         backgroundHints: Orla.bridge.item ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground

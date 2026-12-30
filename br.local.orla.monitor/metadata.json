@@ -2,11 +2,21 @@
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
         "Id": "br.local.orla.monitor",
-        "Name": "Orla · Sistema",
-        "Description": "Sensores, histórico e processos",
+        "Name": "Orla · System",
+        "Name[pt]": "Orla · Sistema",
+        "Name[pt_BR]": "Orla · Sistema",
+        "Name[es]": "Orla · Sistema",
+        "Name[fr]": "Orla · Système",
+        "Name[de]": "Orla · System",
+        "Description": "Sensors, history and processes",
+        "Description[pt]": "Sensores, histórico e processos",
+        "Description[pt_BR]": "Sensores, histórico e processos",
+        "Description[es]": "Sensores, historial y procesos",
+        "Description[fr]": "Capteurs, historique et processus",
+        "Description[de]": "Sensoren, Verlauf und Prozesse",
         "Icon": "utilities-system-monitor",
         "Category": "System Information",
-        "Version": "4.2.28"
+        "Version": "4.2.29"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }
